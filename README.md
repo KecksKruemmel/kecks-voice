@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>Diktieren in jedes Programm. Lokal auf deinem PC, ohne Cloud und ohne Konto.</b>
+  Diktieren in jedes Programm. Die Spracherkennung läuft auf deinem PC.
 </p>
 
 <p align="center">
@@ -32,13 +32,7 @@
 
 ## So funktioniert es
 
-<table>
-  <tr>
-    <td width="33%" align="center"><h3>1</h3><b>Taste halten</b><br><sub>Zum Beispiel Shift rechts. Die Taste ist frei wählbar.</sub></td>
-    <td width="33%" align="center"><h3>2</h3><b>Sprechen</b><br><sub>Unten am Bildschirm zeigt eine kleine Anzeige deinen Pegel.</sub></td>
-    <td width="33%" align="center"><h3>3</h3><b>Loslassen</b><br><sub>Der Text landet sofort im aktiven Fenster.</sub></td>
-  </tr>
-</table>
+Halte die Taste gedrückt (zum Beispiel Shift rechts, frei wählbar) und sprich. Eine kleine Anzeige unten am Bildschirm zeigt deinen Pegel. Sobald du loslässt, steht der Text im aktiven Fenster.
 
 <p align="center">
   <img src="docs/overlay_rec.png" alt="Anzeige während der Aufnahme" width="360">
@@ -59,24 +53,14 @@
 
 ## Was drin steckt
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><b>Komplett lokal</b><br>Die Spracherkennung läuft mit <a href="https://github.com/SYSTRAN/faster-whisper">Faster Whisper</a> auf deiner CPU. Kein Audio verlässt den PC.</td>
-    <td width="50%" valign="top"><b>Fügt überall ein</b><br>Word, Discord, Browser, Code Editor. Deine Zwischenablage bleibt dabei erhalten.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Räumt automatisch auf</b><br>Füllwörter wie „äh“ und „ähm“ werden entfernt, der Satz beginnt groß.</td>
-    <td valign="top"><b>Optionale Nachbearbeitung</b><br>Ein lokales <a href="https://ollama.com">Ollama</a> Modell glättet Versprecher und Selbstkorrekturen.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Live Pegelanzeige</b><br>Du siehst jederzeit, ob dein Mikrofon etwas hört und welches gerade aktiv ist.</td>
-    <td valign="top"><b>Verlauf</b><br>Die letzten Diktate stehen im Fenster. Ein Klick kopiert sie erneut.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>Läuft im Hintergrund</b><br>Symbol im Infobereich, auf Wunsch Start mit Windows.</td>
-    <td valign="top"><b>Deutsch und Englisch</b><br>Feste Sprache oder automatische Erkennung.</td>
-  </tr>
-</table>
+* Die Spracherkennung läuft mit [Faster Whisper](https://github.com/SYSTRAN/faster-whisper) auf deiner CPU. Dein Audio bleibt auf dem PC.
+* Text landet in Word, Discord, im Browser oder im Code Editor. Deine Zwischenablage bleibt dabei erhalten.
+* Füllwörter wie „äh“ und „ähm“ werden entfernt, der Satz beginnt groß.
+* Ein lokales [Ollama](https://ollama.com) Modell glättet auf Wunsch Versprecher und Selbstkorrekturen.
+* Du siehst jederzeit, ob dein Mikrofon etwas hört und welches gerade aktiv ist.
+* Die letzten Diktate stehen im Fenster. Ein Klick kopiert sie erneut.
+* Läuft als Symbol im Infobereich, auf Wunsch startet es mit Windows.
+* Erkennt Deutsch und Englisch, mit fester Sprache oder automatisch.
 
 ## Schnellstart
 

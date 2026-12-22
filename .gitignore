@@ -11,9 +11,8 @@ dist/
 *.spec
 *.exe
 node_modules/
-.claude/
-.vscode/
-.idea/
+.*/
+!.github/
 Thumbs.db
 promo/
 installer/out/

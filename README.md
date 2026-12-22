@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/banner.png" alt="KecksVoice" width="100%">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/banner-still.webp">
+  <img src="docs/brand/banner.webp" width="100%" alt="KecksVoice">
+</picture>
 </p>
 
 <p align="center">
@@ -7,14 +10,18 @@
 </p>
 
 <p align="center">
-  <img alt="Windows 10 und 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-d39256?style=flat&labelColor=171310">
-  <img alt="Python 3.10 und neuer" src="https://img.shields.io/badge/Python-3.10%2B-d39256?style=flat&labelColor=171310">
-  <img alt="Läuft offline" src="https://img.shields.io/badge/L%C3%A4uft-offline-6fbf8a?style=flat&labelColor=171310">
-  <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-9a8b7e?style=flat&labelColor=171310">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/KecksKruemmel/kecks-voice?style=flat&labelColor=171310&color=d39256&logo=github&logoColor=white"></a>
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases"><img alt="Downloads gesamt" src="https://img.shields.io/github/downloads/KecksKruemmel/kecks-voice/total?style=flat&labelColor=171310&color=d39256&label=Downloads"></a>
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/KecksKruemmel/kecks-voice?style=flat&labelColor=171310&color=d39256&label=Version"></a>
-  <a href="https://discord.gg/bPB3p9ranD"><img alt="Discord" src="https://img.shields.io/badge/Discord-Support-d39256?style=flat&labelColor=171310&logo=discord&logoColor=white"></a>
+  <img alt="Windows 10 und 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Python 3.10 und neuer" src="https://img.shields.io/badge/Python-3.10%2B-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Läuft offline" src="https://img.shields.io/badge/L%C3%A4uft-offline-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <a href="https://github.com/KecksKruemmel/kecks-voice/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/KecksKruemmel/kecks-voice?logo=github&style=flat-square&labelColor=0c0b10&logoColor=white&color=ff6a5c"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases"><img alt="Downloads gesamt" src="https://img.shields.io/github/downloads/KecksKruemmel/kecks-voice/total?label=Downloads&style=flat-square&labelColor=0c0b10&logoColor=white&color=ff6a5c"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/KecksKruemmel/kecks-voice?label=Version&style=flat-square&labelColor=0c0b10&logoColor=white&color=ff6a5c"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
+  <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
 </p>
 
 <p align="center">
@@ -74,7 +81,7 @@
 ## Schnellstart
 
 <p align="center">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe"><img alt="KecksVoice herunterladen" src="https://img.shields.io/badge/Download-KecksVoice%20Setup-d39256?style=for-the-badge&labelColor=171310&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
 </p>
 
 **So installierst du es:**
@@ -114,9 +121,9 @@ Danach liegt `dist\KecksVoice.exe` bereit. Auf dem Zielrechner wird kein Python 
 ## Abhängigkeiten
 
 <p align="center">
-  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-d39256?style=flat&labelColor=171310">
-  <img alt="Pakete aus PyPI" src="https://img.shields.io/badge/Pakete-PyPI-d39256?style=flat&labelColor=171310">
-  <img alt="Installation per pip" src="https://img.shields.io/badge/Installation-pip-6fbf8a?style=flat&labelColor=171310">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Pakete aus PyPI" src="https://img.shields.io/badge/Pakete-PyPI-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
+  <img alt="Installation per pip" src="https://img.shields.io/badge/Installation-pip-ff6a5c?style=flat-square&labelColor=0c0b10&logoColor=white">
 </p>
 
 Alle Pakete installierst du mit einem Befehl aus `requirements.txt`:

@@ -1,0 +1,84 @@
+Deutsch|English|Français|Español|Polski|Türkçe
+Dunkel|Dark|Sombre|Oscuro|Ciemny|Koyu
+Hell|Light|Clair|Claro|Jasny|Açık
+Keks|Cookie|Cookie|Galleta|Ciastko|Kurabiye
+Minze|Mint|Menthe|Menta|Mięta|Nane
+Himbeere|Raspberry|Framboise|Frambuesa|Malina|Ahududu
+Aussehen|Appearance|Apparence|Apariencia|Wygląd|Görünüm
+Stil|Style|Style|Estilo|Styl|Stil
+Theme|Theme|Thème|Tema|Motyw|Tema
+Sprache|Language|Langue|Idioma|Język|Dil
+Automatisch|Automatic|Automatique|Automático|Automatycznie|Otomatik
+Automatisch nimmt die Sprache von Windows|Automatic uses your Windows language|Automatique suit la langue de Windows|Automático usa el idioma de Windows|Automatycznie używa języka systemu Windows|Otomatik, Windows dilini kullanır
+Einstellungen|Settings|Paramètres|Ajustes|Ustawienia|Ayarlar
+Minimieren|Minimize|Réduire|Minimizar|Minimalizuj|Simge durumuna küçült
+Schließen|Close|Fermer|Cerrar|Zamknij|Kapat
+Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
+An|On|Activé|Sí|Wł.|Açık
+Aus|Off|Désactivé|No|Wył.|Kapalı
+Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
+Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
+Silber|Silver|Argent|Plata|Srebro|Gümüş
+Creme|Cream|Crème|Crema|Kremowy|Krem
+Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
+Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
+Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
+Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
+Glas|Glass|Verre|Cristal|Szkło|Cam
+Deutsch|German|Allemand|Alemán|Niemiecki|Almanca
+Englisch|English|Anglais|Inglés|Angielski|İngilizce
+Shift rechts|Right Shift|Maj droite|Mayús derecha|Prawy Shift|Sağ Shift
+Strg rechts|Right Ctrl|Ctrl droite|Ctrl derecha|Prawy Ctrl|Sağ Ctrl
+Feststelltaste|Caps Lock|Verr. Maj|Bloq Mayús|Caps Lock|Caps Lock
+Rollen|Scroll Lock|Arrêt défil|Bloq Despl|Scroll Lock|Scroll Lock
+Das Modell konnte nicht geladen werden: {}|The model could not be loaded: {}|Impossible de charger le modèle : {}|No se pudo cargar el modelo: {}|Nie udało się wczytać modelu: {}|Model yüklenemedi: {}
+Kein Mikrofon verfügbar: {}|No microphone available: {}|Aucun micro disponible : {}|No hay micrófono disponible: {}|Brak dostępnego mikrofonu: {}|Kullanılabilir mikrofon yok: {}
+Fehler bei der Erkennung: {}|Recognition error: {}|Erreur de reconnaissance : {}|Error de reconocimiento: {}|Błąd rozpoznawania: {}|Tanıma hatası: {}
+Die Taste konnte nicht registriert werden: {}|The key could not be registered: {}|Impossible d'enregistrer la touche : {}|No se pudo registrar la tecla: {}|Nie udało się zarejestrować klawisza: {}|Tuş kaydedilemedi: {}
+Modell wird geladen|Loading model|Chargement|Cargando modelo|Wczytuję model|Model yükleniyor
+Bereit|Ready|Prêt|Listo|Gotowe|Hazır
+Aufnahme|Recording|Enregistre|Grabando|Nagrywanie|Kaydediyor
+Wird verarbeitet|Processing|Traitement|Procesando|Przetwarzanie|İşleniyor
+Eingefügt|Inserted|Inséré|Insertado|Wklejono|Eklendi
+Fehler|Error|Erreur|Error|Błąd|Hata
+Mikrofon wird gesucht|Looking for microphone|Recherche du micro|Buscando micrófono|Szukam mikrofonu|Mikrofon aranıyor
+Der Glas-Effekt braucht Windows 11.|The glass effect needs Windows 11.|L'effet verre nécessite Windows 11.|El efecto cristal necesita Windows 11.|Efekt szkła wymaga Windows 11.|Cam efekti için Windows 11 gerekir.
+Zum Diktieren gedrückt halten|Hold to dictate|Maintenir pour dicter|Mantén pulsada para dictar|Przytrzymaj, aby dyktować|Dikte için basılı tut
+Letzte Diktate|Recent dictations|Dernières dictées|Últimos dictados|Ostatnie dyktanda|Son dikteler
+Klicken zum Kopieren|Click to copy|Cliquer pour copier|Clic para copiar|Kliknij, aby skopiować|Kopyalamak için tıkla
+Gehäuse|Case|Boîtier|Carcasa|Obudowa|Kasa
+Modell|Model|Modèle|Modelo|Model|Model
+Größer ist genauer, aber langsamer.|Bigger is more accurate, but slower.|Plus grand : plus précis, mais plus lent.|Más grande es más preciso, pero más lento.|Większy jest dokładniejszy, ale wolniejszy.|Büyük olan daha doğru ama daha yavaştır.
+Größer ist genauer, aber langsamer|Bigger is better, but slower|Plus grand, plus précis, plus lent|Más grande: mejor, pero lento|Większy: dokładny, ale wolny|Büyük: daha doğru, daha yavaş
+Nachbearbeitung mit Ollama|Clean up with Ollama|Correction avec Ollama|Corrección con Ollama|Poprawianie przez Ollama|Ollama ile düzeltme
+Entfernt Versprecher und Korrekturen.|Removes slips and corrections.|Retire les lapsus et les corrections.|Quita errores y correcciones.|Usuwa przejęzyczenia i poprawki.|Dil sürçmelerini ve düzeltmeleri siler.
+Entfernt Versprecher und Korrekturen|Removes slips and corrections|Retire les lapsus et les corrections|Quita errores y correcciones|Usuwa przejęzyczenia i poprawki|Dil sürçmelerini ve düzeltmeleri siler
+Mit Windows starten|Start with Windows|Lancer avec Windows|Iniciar con Windows|Uruchamiaj z Windows|Windows ile başlat
+Startet minimiert im Infobereich.|Starts minimized in the tray.|Démarre réduit dans la zone de notification.|Se inicia minimizado en la bandeja.|Uruchamia się w zasobniku.|Bildirim alanında küçük başlar.
+Startet minimiert im Infobereich|Starts minimized in the tray|Démarre réduit dans la zone de notification|Se inicia minimizado en la bandeja|Uruchamia się w zasobniku|Bildirim alanında küçük başlar
+Version {}|Version {}|Version {}|Versión {}|Wersja {}|Sürüm {}
+Noch keine Diktate. Halte die Taste oben gedrückt und sprich.|No dictations yet. Hold the key above and speak.|Pas encore de dictée. Maintiens la touche ci-dessus et parle.|Aún no hay dictados. Mantén pulsada la tecla de arriba y habla.|Brak dyktand. Przytrzymaj klawisz powyżej i mów.|Henüz dikte yok. Yukarıdaki tuşu basılı tut ve konuş.
+Diktat|Dictation|Dictée|Dictado|Dyktando|Dikte
+Taste halten, sprechen, loslassen. Der Text landet dort, wo du gerade schreibst.|Hold the key, speak, let go. The text lands where you are typing.|Maintiens la touche, parle, relâche. Le texte arrive là où tu écris.|Mantén la tecla, habla y suelta. El texto aparece donde estés escribiendo.|Przytrzymaj klawisz, mów, puść. Tekst trafi tam, gdzie właśnie piszesz.|Tuşu tut, konuş, bırak. Metin yazdığın yere gelir.
+Sprache, Modell und Start|Language, model and startup|Langue, modèle et démarrage|Idioma, modelo e inicio|Język, model i uruchamianie|Dil, model ve başlangıç
+Erkennung|Recognition|Reconnaissance|Reconocimiento|Rozpoznawanie|Tanıma
+Gesprochene Sprache|Spoken language|Langue parlée|Idioma hablado|Język mowy|Konuşma dili
+Auto erkennt sie selbst|Auto detects it for you|Auto la détecte seul|Auto lo detecta solo|Auto wykrywa go samo|Auto kendisi algılar
+Sprache der App|App language|Langue de l'appli|Idioma de la app|Język aplikacji|Uygulama dili
+Auto nimmt die Sprache von Windows|Auto uses your Windows language|Auto suit la langue de Windows|Auto usa el idioma de Windows|Auto używa języka Windows|Auto, Windows dilini kullanır
+Programm|Program|Programme|Programa|Program|Program
+KecksVoice {}. Alles läuft auf deinem PC, nichts wird hochgeladen.|KecksVoice {}. Everything runs on your PC, nothing is uploaded.|KecksVoice {}. Tout tourne sur ton PC, rien n'est envoyé.|KecksVoice {}. Todo funciona en tu PC, no se sube nada.|KecksVoice {}. Wszystko działa na twoim PC, nic nie jest wysyłane.|KecksVoice {}. Her şey bilgisayarında çalışır, hiçbir şey yüklenmez.
+Glas und Amethyst brauchen Windows 11|Glass and Amethyst need Windows 11|Verre et Amethyst nécessitent Windows 11|Cristal y Amethyst necesitan Windows 11|Szkło i Amethyst wymagają Windows 11|Cam ve Amethyst için Windows 11 gerekir
+Retro ist das Gerät mit Schrauben und Tasten|Retro is the device with screws and keys|Rétro est l'appareil avec vis et touches|Retro es el aparato con tornillos y teclas|Retro to urządzenie ze śrubami i klawiszami|Retro, vidalı ve tuşlu cihazdır
+Kopiert|Copied|Copié|Copiado|Skopiowano|Kopyalandı
+Autostart ist nur unter Windows möglich.|Autostart only works on Windows.|Le démarrage auto ne marche que sous Windows.|El inicio automático solo funciona en Windows.|Autostart działa tylko w systemie Windows.|Otomatik başlatma yalnızca Windows'ta çalışır.
+Taste drücken|Press a key|Appuie|Pulsa una tecla|Naciśnij klawisz|Bir tuşa bas
+Drück die neue Taste. Esc bricht ab.|Press the new key. Esc cancels.|Appuie sur la nouvelle touche. Échap annule.|Pulsa la nueva tecla. Esc cancela.|Naciśnij nowy klawisz. Esc anuluje.|Yeni tuşa bas. Esc iptal eder.
+{} wird beim Tippen gebraucht. Wähle eine Taste wie Strg rechts oder Pause.|{} is needed for typing. Pick a key like Right Ctrl or Pause.|{} sert à écrire. Choisis une touche comme Ctrl droite ou Pause.|{} se usa al escribir. Elige una tecla como Ctrl derecha o Pausa.|{} jest potrzebny do pisania. Wybierz klawisz, np. prawy Ctrl lub Pause.|{} yazarken gerekiyor. Sağ Ctrl veya Pause gibi bir tuş seç.
+Öffnen|Open|Ouvrir|Abrir|Otwórz|Aç
+Modell {} wird geladen. Beim ersten Start dauert das etwas länger.|Loading model {}. The first start takes a little longer.|Chargement du modèle {}. Le premier démarrage est un peu plus long.|Cargando el modelo {}. La primera vez tarda un poco más.|Wczytuję model {}. Pierwsze uruchomienie trwa trochę dłużej.|{} modeli yükleniyor. İlk açılış biraz daha uzun sürer.
+Klick auf die Taste, um eine andere zu wählen.|Click the key to choose another one.|Clique sur la touche pour en choisir une autre.|Haz clic en la tecla para elegir otra.|Kliknij klawisz, aby wybrać inny.|Başka bir tuş seçmek için tuşa tıkla.
+Unbekannter Fehler.|Unknown error.|Erreur inconnue.|Error desconocido.|Nieznany błąd.|Bilinmeyen hata.
+Nuss|Walnut|Noyer|Nogal|Orzech|Ceviz
+Nacht|Night|Nuit|Noche|Noc|Gece
+Funk|Radio|Radio|Radio|Radio|Telsiz

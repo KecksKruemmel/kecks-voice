@@ -21,6 +21,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageTk
 
 import geraet
 import sprache
+import stoff
 import themen
 from sprache import tr
 
@@ -36,7 +37,7 @@ except ImportError:
     winreg = None
 
 APP_NAME = "KecksVoice"
-VERSION = "2.0"
+VERSION = "2.1"
 FROZEN = getattr(sys, "frozen", False)
 BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "kecksvoice.json")
@@ -113,8 +114,6 @@ FONT, SEMI = "Segoe UI", "Segoe UI Semibold"
 SS = 4
 RADIUS = 6
 WIN_W, PAD = 420, 24
-EASY_W, EASY_H, SIDE = 760, 584, 184
-EASY_IW = EASY_W - SIDE - 8 - 2 * 22
 IW = WIN_W - 2 * PAD
 METER_SEGMENTS = 24
 
@@ -259,13 +258,13 @@ def pick_fonts():
 def plain_palette(theme):
     if theme in GLASS_THEMES:
         return {**(AMETHYST_PALETTE if theme == "amethyst" else KEKS_PALETTE), "BG": GLASS_BG, "WELL": GLASS_BG}
-    _, plate, key, text, muted, accent, well, dark = themen.THEMES[theme]
-    light = 0.3 * rgb(accent)[0] + 0.59 * rgb(accent)[1] + 0.11 * rgb(accent)[2] > 130
+    look = stoff.look(theme)
+    plate, key, text, dark = look["plate"], look["key"], look["text"], look["dark"]
     return {
-        "BG": plate, "WELL": well, "SURFACE": key, "RAISED": geraet.mix(key, text, 0.08), "HOVER": geraet.mix(key, text, 0.05),
-        "LINE": geraet.mix(key, text, 0.09), "EDGE": geraet.mix(key, text, 0.2), "LIP": well, "TEXT": text, "MUTED": muted,
-        "ACCENT": accent, "ON_ACCENT": "#1e130c" if light else "#ffffff", "GOOD": "#6fcf87" if dark else "#1f7a3a",
-        "BAD": "#ff6b57" if dark else "#b3261a", "OV_BG": key, "OV_LINE": geraet.mix(key, text, 0.14),
+        "BG": plate, "WELL": plate, "SURFACE": key, "RAISED": geraet.mix(key, text, 0.06 if dark else 0.0), "HOVER": geraet.mix(key, text, 0.12),
+        "LINE": geraet.mix(plate, "#000000", 0.35 if dark else 0.12), "EDGE": geraet.mix(plate, "#ffffff", 0.1 if dark else 0.8), "LIP": look["well"],
+        "TEXT": text, "MUTED": look["muted"], "ACCENT": look["accent"], "ON_ACCENT": stoff.ink(look["accent"]), "GOOD": "#6fcf87" if dark else "#1f7a3a",
+        "BAD": "#ff6b57" if dark else "#b3261a", "OV_BG": key, "OV_LINE": stoff.edge(key),
     }
 
 
@@ -285,8 +284,17 @@ def set_palette(cfg):
         LIST_HOVER = geraet.mix(look["well"], "#ffffff", 0.08)
     else:
         globals().update(plain_palette(known_theme(cfg)))
-        LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER = SURFACE, TEXT, MUTED, HOVER
+        LIST_BG = SURFACE if BG == GLASS_BG else stoff.deep(BG, SURFACE)
+        LIST_TEXT, LIST_MUTED, LIST_HOVER = TEXT, MUTED, geraet.mix(LIST_BG, TEXT, 0.08)
     OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD = TEXT, MUTED, ACCENT, GOOD
+
+
+def material():
+    return geraet if RETRO else stoff
+
+
+def caption(text):
+    return geraet.spaced(tr(text)) if RETRO else tr(text)
 
 
 class MARGINS(ctypes.Structure):
@@ -477,7 +485,13 @@ class Overlay:
     def restyle(self):
         self.rec_dot = dot(10, BAD)
         self.check = check_mark(14, OV_GOOD)
-        self.case = self._case() if RETRO else None
+        self.case = self._case() if RETRO else self._pill()
+
+    def _pill(self):
+        W, H = self.W, self.H
+        img = Image.new("RGBA", (W, H), rgba(KEY, 255))
+        img.alpha_composite(stoff.key(W, H, OV_BG, 0, radius=H // 2))
+        return img
 
     def _case(self):
         W, H = self.W, self.H
@@ -540,11 +554,8 @@ class Overlay:
             return
         W, H = self.W, self.H
         cy = H / 2
-        img = Image.new("RGBA", (W * SS, H * SS), rgba(KEY, 255))
+        img = Image.new("RGBA", (W * SS, H * SS), rgba(OV_ACCENT, 0))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle([0, 0, W * SS - 1, H * SS - 1], radius=H * SS // 2, fill=rgb(OV_LINE))
-        d.rounded_rectangle([SS, SS, (W - 1) * SS - 1, (H - 1) * SS - 1],
-                            radius=(H - 2) * SS // 2, fill=rgb(OV_BG))
         if state == "rec":
             self.bars.append(level)
             x = 136
@@ -559,7 +570,8 @@ class Overlay:
                 x, r = 252 + i * 12, 3
                 color = tuple(int(c * a + b * (1 - a)) for c, b in zip(rgb(OV_ACCENT), rgb(OV_BG)))
                 d.ellipse([(x - r) * SS, (cy - r) * SS, (x + r) * SS, (cy + r) * SS], fill=color)
-        frame = down(img, W, H)
+        frame = self.case.copy()
+        frame.alpha_composite(down(img, W, H))
         if state == "rec":
             frame.alpha_composite(fade(self.rec_dot, 0.55 + 0.45 * math.sin(t * 6)), (22, int(cy - 5)))
         elif state == "done":
@@ -579,18 +591,21 @@ class Overlay:
 
 
 class Segmented(tk.Canvas):
-    def __init__(self, master, options, value, command, width):
-        self.H = 40 if RETRO else 30
-        super().__init__(master, width=width, height=self.H, bg=master.cget("bg"), highlightthickness=0, cursor="hand2")
+    def __init__(self, master, options, value, command, width, columns=None):
+        self.columns = columns or len(options)
+        rows = math.ceil(len(options) / self.columns)
+        self.step = 40 if rows == 1 else 34
+        super().__init__(master, width=width, height=self.step * rows, bg=master.cget("bg"), highlightthickness=0, cursor="hand2")
         self.options, self.value, self.command, self.w = [(key, tr(label)) for key, label in options], value, command, width
         self.hover = None
         self.bind("<Button-1>", self._click)
-        self.bind("<Motion>", lambda e: self._set_hover(self._idx(e.x)))
+        self.bind("<Motion>", lambda e: self._set_hover(self._idx(e.x, e.y)))
         self.bind("<Leave>", lambda e: self._set_hover(None))
         self._draw()
 
-    def _idx(self, x):
-        return max(0, min(len(self.options) - 1, int(x / (self.w / len(self.options)))))
+    def _idx(self, x, y):
+        i = max(0, min(self.columns - 1, int(x / (self.w / self.columns)))) + max(0, y // self.step) * self.columns
+        return i if i < len(self.options) else None
 
     def _set_hover(self, i):
         if i != self.hover:
@@ -598,56 +613,36 @@ class Segmented(tk.Canvas):
             self._draw()
 
     def _click(self, e):
-        v = self.options[self._idx(e.x)][0]
-        if v != self.value:
-            self.value = v
+        i = self._idx(e.x, e.y)
+        if i is not None and self.options[i][0] != self.value:
+            self.value = self.options[i][0]
             self._draw()
-            self.command(v)
+            self.command(self.value)
 
-    def _draw_retro(self):
-        n, h, gap = len(self.options), self.H, 5
-        sw = (self.w - 2 * gap + gap) // n
-        img = Image.new("RGBA", (self.w, h), rgba(BG, 255))
+    def _draw(self):
+        gap = 5
+        sw = (self.w - gap) // self.columns
+        img = Image.new("RGBA", (self.w, int(self["height"])), rgba(BG, 255))
         spots = []
         for i, (v, _) in enumerate(self.options):
-            on, x = v == self.value, gap + i * sw
-            plate = geraet.key(sw - gap, h - 10, HOVER if i == self.hover and not on else RAISED, down=on, glow=ACCENT if on else None)
-            img.alpha_composite(plate, (x - 5, 0))
-            spots.append(x + (sw - gap) / 2)
+            on, x, y = v == self.value, gap + i % self.columns * sw, i // self.columns * self.step
+            plate = material().key(sw - gap, self.step - 10, HOVER if i == self.hover and not on else RAISED, down=on, glow=ACCENT if on else None)
+            img.alpha_composite(plate, (x - 5, y))
+            spots.append((x + (sw - gap) / 2, y + self.step / 2))
         self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
-        for x, (v, label) in zip(spots, self.options):
+        for (x, y), (v, label) in zip(spots, self.options):
             on = v == self.value
             face, size = SEMI if on else FONT, 9
             while size > 6 and tkfont.Font(family=face, size=size).measure(label) > sw - gap - 8:
                 size -= 1
-            self.create_text(x, h / 2, text=label, fill=TEXT if on else MUTED, font=(face, size))
-
-    def _draw(self):
-        if RETRO:
-            self._draw_retro()
-            return
-        n, h = len(self.options), self.H
-        sw = self.w / n
-        sel = next((i for i, (v, _) in enumerate(self.options) if v == self.value), 0)
-        img = Image.new("RGBA", (self.w * SS, h * SS), rgba(SURFACE, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([0, 0, self.w * SS - 1, h * SS - 1], radius=RADIUS * SS, fill=rgba(WELL if WELL != SURFACE else RAISED, 255), outline=rgba(LINE, 255), width=SS)
-        x0, x1 = (sel * sw + 2) * SS, ((sel + 1) * sw - 2) * SS
-        d.rounded_rectangle([x0, 2 * SS, x1, (h - 2) * SS], radius=(RADIUS - 2) * SS,
-                            fill=rgba(RAISED, 255), outline=rgba(EDGE, 255), width=SS)
-        self.photo = ImageTk.PhotoImage(down(img, self.w, h))
-        self.delete("all")
-        self.create_image(0, 0, image=self.photo, anchor="nw")
-        for i, (_, label) in enumerate(self.options):
-            fg = TEXT if i == sel else (TEXT if i == self.hover else MUTED)
-            self.create_text((i + 0.5) * sw, h / 2, text=label, fill=fg, font=(SEMI if i == sel else FONT, 9))
+            self.create_text(x, y, text=label, fill=TEXT if on else MUTED, font=(face, size))
 
 
 class Toggle(tk.Canvas):
     def __init__(self, master, value, command):
-        self.W, self.H = (54, 32) if RETRO else (36, 20)
+        self.W, self.H = 54, 32
         super().__init__(master, width=self.W, height=self.H, bg=master.cget("bg"), highlightthickness=0, cursor="hand2")
         self.value, self.command = value, command
         self.pos = 1.0 if value else 0.0
@@ -673,20 +668,7 @@ class Toggle(tk.Canvas):
             self.after(16, self._animate)
 
     def _draw(self):
-        W, H, p = self.W, self.H, self.pos
-        if RETRO:
-            self.photo = ImageTk.PhotoImage(geraet.switch(W - 8, H - 8, round(p, 2), RETRO))
-            self.delete("all")
-            self.create_image(0, 0, image=self.photo, anchor="nw")
-            return
-        track = tuple(int(a + (b - a) * p) for a, b in zip(rgb(EDGE), rgb(ACCENT)))
-        img = Image.new("RGBA", (W * SS, H * SS), track + (0,))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([0, 0, W * SS - 1, H * SS - 1], radius=H * SS // 2, fill=track + (255,))
-        k = H - 6
-        x = 3 + p * (W - H)
-        d.ellipse([x * SS, 3 * SS, (x + k) * SS, (3 + k) * SS], fill=(255, 255, 255, 255))
-        self.photo = ImageTk.PhotoImage(down(img, W, H))
+        self.photo = ImageTk.PhotoImage(material().switch(self.W - 8, self.H - 8, round(self.pos, 2), RETRO or (BG, ACCENT)))
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
 
@@ -696,7 +678,6 @@ class KeyCap(tk.Canvas):
 
     def __init__(self, master, text, command):
         super().__init__(master, height=self.H + 3, bg=master.cget("bg"), highlightthickness=0, cursor="hand2")
-        self.font = tkfont.Font(family=SEMI, size=12)
         self.hover = self.active = False
         self.bind("<Button-1>", lambda e: command())
         self.bind("<Enter>", lambda e: self._hover(True))
@@ -712,40 +693,26 @@ class KeyCap(tk.Canvas):
         self._draw()
 
     def _draw(self):
-        h = self.H
-        w = 160
+        w, h = 160, self.H
         self.configure(width=w)
+        img = Image.new("RGBA", (w, h + 3), rgba(BG, 255))
+        img.alpha_composite(material().key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active, glow=ACCENT if self.active else None), (0, 0))
         if RETRO:
-            img = Image.new("RGBA", (w, h + 3), rgba(BG, 255))
-            img.alpha_composite(geraet.key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active, glow=ACCENT if self.active else None), (0, 0))
             img.alpha_composite(geraet.lamp(18, ACCENT, 1.0 if self.active else 0.0), (13, 14))
-            self.photo = ImageTk.PhotoImage(img)
-            self.delete("all")
-            self.create_image(0, 0, image=self.photo, anchor="nw")
-            self.create_text(w / 2 + 10, h / 2 + 1, text=self.text, fill=TEXT, font=(SEMI, 10))
-            return
-        face = ACCENT if self.active else (HOVER if self.hover else RAISED)
-        img = Image.new("RGBA", (w * SS, (h + 3) * SS), rgba(EDGE, 0))
-        d = ImageDraw.Draw(img)
-        r = RADIUS * SS
-        d.rounded_rectangle([0, 2 * SS, w * SS - 1, (h + 2) * SS - 1], radius=r, fill=rgba(EDGE, 255))
-        d.rounded_rectangle([0, 0, w * SS - 1, h * SS - 1], radius=r, fill=rgba(face, 255),
-                            outline=rgba(EDGE, 255), width=SS)
-        self.photo = ImageTk.PhotoImage(down(img, w, h + 3))
+        self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
-        self.create_text(w / 2, h / 2, text=self.text, fill=ON_ACCENT if self.active else TEXT, font=self.font)
+        self.create_text(w / 2 + (10 if RETRO else 0), h / 2 + 1, text=self.text, fill=TEXT, font=(SEMI, 10))
 
 
 class Meter(tk.Canvas):
     def __init__(self, master, segments=METER_SEGMENTS, seg_w=4, gap=2, height=14):
         width = segments * (seg_w + gap) - gap
-        pad = 10 if RETRO else 0
-        self.off = geraet.mix(LIST_BG, "#ffffff", 0.12) if RETRO else RAISED
+        pad = 10
+        self.off = geraet.mix(LIST_BG, LIST_TEXT, 0.12)
         super().__init__(master, width=width + 2 * pad, height=height + 2 * pad, bg=master.cget("bg"), highlightthickness=0)
-        if RETRO:
-            self.photo = ImageTk.PhotoImage(geraet.well(width + pad, height + pad, LIST_BG))
-            self.create_image(0, 0, image=self.photo, anchor="nw")
+        self.photo = ImageTk.PhotoImage(material().well(width + pad, height + pad, LIST_BG))
+        self.create_image(0, 0, image=self.photo, anchor="nw")
         self.items = [self.create_rectangle(pad + i * (seg_w + gap), pad, pad + i * (seg_w + gap) + seg_w, pad + height,
                                             fill=self.off, outline="") for i in range(segments)]
         self.shown = -1
@@ -760,91 +727,6 @@ class Meter(tk.Canvas):
         self.shown = key
         for i, item in enumerate(self.items):
             self.itemconfigure(item, fill=color if i < n else self.off)
-
-
-def rounded(w, h, radius, fill, line=None):
-    img = Image.new("RGBA", (w * SS, h * SS), rgba(line or fill, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, w * SS - 1, h * SS - 1], radius=radius * SS, fill=rgba(line or fill, 255))
-    if line:
-        d.rounded_rectangle([SS, SS, (w - 1) * SS - 1, (h - 1) * SS - 1], radius=(radius - 1) * SS, fill=rgba(fill, 255))
-    return down(img, w, h)
-
-
-def sign_font(size):
-    family = "Segoe Fluent Icons" if "Segoe Fluent Icons" in tkfont.families() else "Segoe MDL2 Assets"
-    return (family, size)
-
-
-class NavItem(tk.Canvas):
-    H = 34
-
-    def __init__(self, master, sign, text, command, width):
-        super().__init__(master, width=width, height=self.H, bg=WELL, highlightthickness=0, cursor="hand2")
-        self.sign, self.text, self.w = sign, tr(text), width
-        self.hover = self.on = False
-        self.bind("<Button-1>", lambda e: command())
-        self.bind("<Enter>", lambda e: self.show(hover=True))
-        self.bind("<Leave>", lambda e: self.show(hover=False))
-        self.show()
-
-    def show(self, on=None, hover=None):
-        self.on = self.on if on is None else on
-        self.hover = self.hover if hover is None else hover
-        self.delete("all")
-        if self.on or self.hover:
-            self.photo = ImageTk.PhotoImage(rounded(self.w, self.H, 7, geraet.mix(WELL, TEXT, 0.09 if self.on else 0.05)))
-            self.create_image(0, 0, image=self.photo, anchor="nw")
-        ink = TEXT if self.on or self.hover else MUTED
-        self.create_text(18, self.H / 2 + 1, text=self.sign, fill=ink, font=sign_font(11))
-        self.create_text(36, self.H / 2, text=self.text, fill=ink, anchor="w", font=(SEMI if self.on else FONT, 10))
-
-
-class Card(tk.Frame):
-
-    def __init__(self, master, width, height, fill=None, line=None, radius=10, pad=(16, 0)):
-        fill = fill or SURFACE
-        super().__init__(master, bg=master.cget("bg"), width=width, height=height)
-        self.pack_propagate(False)
-        self.photo = ImageTk.PhotoImage(rounded(width, height, radius, fill, line or LINE))
-        tk.Label(self, image=self.photo, bg=master.cget("bg"), bd=0).place(x=0, y=0)
-        self.inner = tk.Frame(self, bg=fill)
-        self.inner.place(x=pad[0], y=max(1, pad[1]), width=width - 2 * pad[0], height=height - 2 * max(1, pad[1]))
-
-
-class ThemeTile(tk.Canvas):
-    W, H = 122, 84
-
-    def __init__(self, master, key, name, on, command):
-        super().__init__(master, width=self.W, height=self.H, bg=BG, highlightthickness=0, cursor="hand2")
-        self.colors, self.name, self.on = plain_palette(key), tr(name), on
-        self.bind("<Button-1>", lambda e: command(key))
-        self.bind("<Enter>", lambda e: self._draw(True))
-        self.bind("<Leave>", lambda e: self._draw(False))
-        self._draw(False)
-
-    def _draw(self, hover):
-        c, w, h = self.colors, self.W, 62
-        img = Image.new("RGBA", (w * SS, h * SS), rgba(BG, 0))
-        d = ImageDraw.Draw(img)
-
-        def box(x0, y0, x1, y1, r, name):
-            d.rounded_rectangle([x0 * SS, y0 * SS, x1 * SS - 1, y1 * SS - 1], radius=r * SS, fill=rgb(c[name]) + (255,))
-        ring = ACCENT if self.on else (MUTED if hover else EDGE)
-        edge = 2 if self.on else 1
-        d.rounded_rectangle([0, 0, w * SS - 1, h * SS - 1], radius=8 * SS, fill=rgba(ring, 255))
-        box(edge, edge, w - edge, h - edge, 7, "WELL")
-        box(34, edge, w - edge, h - edge, 7, "BG")
-        for i, length in enumerate((18, 14, 18)):
-            box(8, 12 + i * 8, 8 + length, 15 + i * 8, 1, "TEXT" if i == 0 else "MUTED")
-        box(42, 9, w - 9, h - 9, 4, "SURFACE")
-        box(49, 16, 80, 19, 1, "TEXT")
-        box(49, 23, 70, 26, 1, "MUTED")
-        box(w - 34, h - 24, w - 16, h - 16, 3, "ACCENT")
-        self.photo = ImageTk.PhotoImage(down(img, w, h))
-        self.delete("all")
-        self.create_image(0, 0, image=self.photo, anchor="nw")
-        self.create_text(2, 74, text=self.name, anchor="w", fill=TEXT if self.on else MUTED, font=(SEMI if self.on else FONT, 9))
 
 
 class LinkButton(tk.Label):
@@ -883,8 +765,6 @@ class App:
         self.history = []
         self.mic_name = "Mikrofon wird gesucht"
         self.body = None
-        self.page = "diktat"
-        self.navs = {}
 
         self.root = tk.Tk()
         self.root.title(APP_NAME)
@@ -914,7 +794,7 @@ class App:
     def _heading(self, parent, text, note=None):
         row = tk.Frame(parent, bg=BG)
         row.pack(fill="x", pady=(0, 10))
-        tk.Label(row, text=geraet.spaced(tr(text)), bg=BG, fg=TEXT, font=(SEMI, 8)).pack(side="left")
+        tk.Label(row, text=caption(text), bg=BG, fg=TEXT, font=(SEMI, 8 if RETRO else 10)).pack(side="left")
         if note:
             tk.Label(row, text=tr(note), bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="right")
         return row
@@ -943,13 +823,12 @@ class App:
         self.screws = []
         self.root.configure(bg=WELL)
         self.hist_rows = []
-        self.navs = {}
-        self._build() if RETRO else self._build_easy()
+        self._build()
         for text, stamp in reversed(self.history):
             self.add_history(text, stamp)
         self.set_state(self.state, self.state_msg)
         self.root.update_idletasks()
-        self.root.geometry(f"{WIN_W}x{self.root.winfo_reqheight()}" if RETRO else f"{EASY_W}x{EASY_H}")
+        self.root.geometry(f"{WIN_W}x{self.root.winfo_reqheight()}")
         if getattr(self, "overlay", None):
             self.overlay.restyle()
         if not style_window(self.root, glass) and glass:
@@ -961,8 +840,9 @@ class App:
     def _build(self):
         body = self.body = tk.Frame(self.root, bg=BG)
         body.pack(fill="both", expand=True, padx=PAD, pady=(16, 14))
-        self.screw = ImageTk.PhotoImage(geraet.screw(18))
-        for x, y, corner in ((0, 0, "nw"), (1, 0, "ne"), (0, 1, "sw"), (1, 1, "se")):
+        if RETRO:
+            self.screw = ImageTk.PhotoImage(geraet.screw(18))
+        for x, y, corner in ((0, 0, "nw"), (1, 0, "ne"), (0, 1, "sw"), (1, 1, "se")) if RETRO else ():
             head = tk.Label(self.root, image=self.screw, bg=BG, bd=0)
             head.place(relx=x, rely=y, x=4 - 8 * x, y=4 - 8 * y, anchor=corner)
             self.screws.append(head)
@@ -1001,7 +881,7 @@ class App:
         self._heading(body, "Letzte Diktate", "Klicken zum Kopieren")
         shell = tk.Canvas(body, width=IW, height=140, bg=BG, highlightthickness=0)
         shell.pack(fill="x")
-        self.shell_photo = ImageTk.PhotoImage(geraet.well(IW - 10, 130, LIST_BG))
+        self.shell_photo = ImageTk.PhotoImage(material().well(IW - 10, 130, LIST_BG))
         shell.create_image(0, 0, image=self.shell_photo, anchor="nw")
         shell.create_window(13, 13, window=self._history_list(shell, IW - 26, 114), anchor="nw")
         self._rule(body, 10, 16)
@@ -1009,8 +889,11 @@ class App:
         self._heading(body, "Einstellungen")
         row = self._row(body, "Stil", pady=(0, 10))
         Segmented(row, STYLES, self.cfg.get("style", "normal"), self.on_style, 150).pack(side="right")
-        self._row(body, "Gehäuse", pady=(0, 4))
-        Segmented(body, RETRO_THEMES, RETRO, self.on_theme, IW).pack(pady=(0, 12))
+        self._row(body, "Gehäuse" if RETRO else "Theme", pady=(0, 4))
+        if RETRO:
+            Segmented(body, RETRO_THEMES, RETRO, self.on_theme, IW).pack(pady=(0, 12))
+        else:
+            Segmented(body, THEMES, known_theme(self.cfg), self.on_theme, IW, 5).pack(pady=(0, 12))
         row = self._row(body, "Gesprochene Sprache", pady=(0, 10))
         Segmented(row, LANGS, self.cfg["language"], self.on_lang, 210).pack(side="right")
         row = self._row(body, "Sprache der App")
@@ -1039,136 +922,12 @@ class App:
         self.root.bind_all("<MouseWheel>", self._wheel)
         self.empty = tk.Label(self.hist_frame, bg=LIST_BG, fg=LIST_MUTED, font=(FONT, 9), justify="left", anchor="w", wraplength=width,
                               text=tr("Noch keine Diktate. Halte die Taste oben gedrückt und sprich."))
-        self.empty.pack(fill="x", pady=(4, 0) if RETRO else 12)
+        self.empty.pack(fill="x", pady=(4, 0))
         return self.hist_canvas
-
-    def _build_easy(self):
-        body = self.body = tk.Frame(self.root, bg=WELL)
-        body.pack(fill="both", expand=True)
-        side = tk.Frame(body, bg=WELL, width=SIDE)
-        side.pack(side="left", fill="y")
-        side.pack_propagate(False)
-        head = tk.Frame(side, bg=WELL)
-        head.pack(fill="x", padx=18, pady=(14, 18))
-        self.logo_photo = ImageTk.PhotoImage(cookie_image(22))
-        tk.Label(head, image=self.logo_photo, bg=WELL).pack(side="left")
-        tk.Label(head, text=APP_NAME, bg=WELL, fg=TEXT, font=(SEMI, 11)).pack(side="left", padx=(8, 0))
-        for key, sign, name in (("diktat", "\ue720", "Diktat"), ("einstellungen", "\ue713", "Einstellungen"), ("aussehen", "\ue771", "Aussehen")):
-            self.navs[key] = NavItem(side, sign, name, lambda k=key: self.open_page(k), SIDE - 20)
-            self.navs[key].pack(pady=(0, 2))
-        NavItem(side, "\ue7e8", "Beenden", self.quit, SIDE - 20).pack(side="bottom", pady=(0, 10))
-        state = tk.Frame(side, bg=WELL)
-        state.pack(side="bottom", fill="x", padx=20, pady=(0, 10))
-        self.status_dot = tk.Label(state, bg=WELL)
-        self.status_dot.pack(side="left", padx=(4, 8))
-        self.status = tk.Label(state, bg=WELL, fg=MUTED, font=(FONT, 9))
-        self.status.pack(side="left")
-
-        sheet = Card(body, EASY_W - SIDE - 8, EASY_H - 8, fill=BG, line=geraet.mix(BG, TEXT, 0.08), radius=11, pad=(22, 14))
-        sheet.pack(side="left", anchor="nw")
-        self.pages = {}
-        for key, build in (("diktat", self._page_dictate), ("einstellungen", self._page_settings), ("aussehen", self._page_look)):
-            self.pages[key] = tk.Frame(sheet.inner, bg=BG)
-            build(self.pages[key])
-        self.open_page(self.page)
-
-    def open_page(self, key):
-        self.page = key
-        for name, page in self.pages.items():
-            self.navs[name].show(on=name == key)
-            if name == key:
-                page.pack(fill="both", expand=True)
-            else:
-                page.pack_forget()
-
-    def _title(self, page, title, sub):
-        tk.Label(page, text=tr(title), bg=BG, fg=TEXT, font=(SEMI, 14)).pack(anchor="w")
-        tk.Label(page, text=tr(sub), bg=BG, fg=MUTED, font=(FONT, 9)).pack(anchor="w", pady=(0, 12))
-
-    def _label(self, page, text, top=16, note=None):
-        row = tk.Frame(page, bg=BG)
-        row.pack(fill="x", pady=(top, 7))
-        tk.Label(row, text=tr(text), bg=BG, fg=TEXT, font=(SEMI, 10)).pack(side="left")
-        if note:
-            tk.Label(row, text=tr(note), bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="right")
-
-    def _lines(self, page, rows):
-        high = 58
-        card = Card(page, EASY_IW, high * len(rows) + 2)
-        card.pack(anchor="w")
-        made = []
-        for i, (title, sub, build) in enumerate(rows):
-            line = tk.Frame(card.inner, bg=SURFACE, height=high)
-            line.pack(fill="x")
-            line.pack_propagate(False)
-            if i:
-                tk.Frame(line, bg=LINE, height=1).pack(fill="x", side="top")
-            words = tk.Frame(line, bg=SURFACE)
-            words.pack(side="left")
-            tk.Label(words, text=tr(title), bg=SURFACE, fg=TEXT, font=(FONT, 10), pady=0).pack(anchor="w")
-            tk.Label(words, text=tr(sub), bg=SURFACE, fg=MUTED, font=(FONT, 9), pady=0).pack(anchor="w")
-            part = build(line)
-            part.pack(side="right")
-            made.append(part)
-        return made
-
-    def _page_dictate(self, page):
-        self._title(page, "Diktat", "Taste halten, sprechen, loslassen. Der Text landet dort, wo du gerade schreibst.")
-        card = Card(page, EASY_IW, 128, pad=(18, 14))
-        card.pack(anchor="w")
-        top = tk.Frame(card.inner, bg=SURFACE)
-        top.pack(fill="x")
-        left = tk.Frame(top, bg=SURFACE)
-        left.pack(side="left")
-        tk.Label(left, text=tr("Zum Diktieren gedrückt halten"), bg=SURFACE, fg=MUTED, font=(FONT, 9)).pack(anchor="w", pady=(0, 6))
-        self.keycap = KeyCap(left, key_label(self.cfg["hotkey"]), self.capture_hotkey)
-        self.keycap.pack(anchor="w")
-        mic = tk.Frame(top, bg=SURFACE)
-        mic.pack(side="right", anchor="s")
-        self.meter = Meter(mic, segments=34)
-        self.meter.pack(anchor="e")
-        self.mic_label = tk.Label(mic, text=tr(self.mic_name), bg=SURFACE, fg=MUTED, font=(FONT, 9))
-        self.mic_label.pack(anchor="e", pady=(6, 0))
-        self.hint = tk.Label(card.inner, bg=SURFACE, fg=MUTED, font=(FONT, 9), wraplength=EASY_IW - 40, justify="left", anchor="w")
-        self.hint.pack(fill="x", side="bottom")
-        self._label(page, "Letzte Diktate", note="Klicken zum Kopieren")
-        page.update_idletasks()
-        high = EASY_H - 8 - 28 - page.winfo_reqheight()
-        shell = Card(page, EASY_IW, high, pad=(12, 8))
-        shell.pack(anchor="w")
-        self._history_list(shell.inner, EASY_IW - 24, high - 16).pack()
-
-    def _page_settings(self, page):
-        self._title(page, "Einstellungen", "Sprache, Modell und Start")
-        self._label(page, "Erkennung", 0)
-        self._lines(page, [
-            ("Gesprochene Sprache", "Auto erkennt sie selbst", lambda at: Segmented(at, LANGS, self.cfg["language"], self.on_lang, 240)),
-            ("Modell", "Größer ist genauer, aber langsamer", lambda at: Segmented(at, MODELS, self.cfg["model"], self.on_model, 296)),
-            ("Nachbearbeitung mit Ollama", "Entfernt Versprecher und Korrekturen", lambda at: Toggle(at, self.cfg["ollama"], self.on_llm)),
-        ])
-        self._label(page, "Programm")
-        self.tg_auto = self._lines(page, [
-            ("Sprache der App", "Auto nimmt die Sprache von Windows", lambda at: Segmented(at, sprache.CHOICES, self.cfg["ui_language"], self.on_app_lang, 266)),
-            ("Mit Windows starten", "Startet minimiert im Infobereich", lambda at: Toggle(at, self.cfg["autostart"], self.on_autostart)),
-        ])[1]
-        tk.Label(page, text=tr("KecksVoice {}. Alles läuft auf deinem PC, nichts wird hochgeladen.").format(VERSION), bg=BG, fg=MUTED,
-                 font=(FONT, 9)).pack(side="bottom", anchor="w")
-
-    def _page_look(self, page):
-        self._title(page, "Aussehen", "Glas und Amethyst brauchen Windows 11")
-        self._lines(page, [
-            ("Stil", "Retro ist das Gerät mit Schrauben und Tasten", lambda at: Segmented(at, STYLES, "normal", self.on_style, 150)),
-        ])
-        self._label(page, "Theme", 14)
-        grid = tk.Frame(page, bg=BG)
-        grid.pack(anchor="w")
-        chosen = known_theme(self.cfg)
-        for i, (key, name) in enumerate(THEMES):
-            ThemeTile(grid, key, name, key == chosen, self.on_theme).grid(row=i // 4, column=i % 4, padx=(0, 12 if i % 4 < 3 else 0), pady=(0, 6))
 
     def _fit_window(self):
         self.root.update_idletasks()
-        width, h = (WIN_W, self.root.winfo_reqheight()) if RETRO else (EASY_W, EASY_H)
+        width, h = WIN_W, self.root.winfo_reqheight()
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         self.root.geometry(f"{width}x{h}+{(sw - width) // 2}+{max(0, (sh - h) // 2 - 30)}")
 
@@ -1195,10 +954,10 @@ class App:
         when = tk.Label(row, text=stamp, bg=LIST_BG, fg=LIST_MUTED, font=(FONT, 9), width=7, anchor="nw")
         when.pack(side="left", anchor="n", pady=7, padx=(6, 0))
         shown = text if len(text) <= 180 else text[:179] + "…"
-        body = tk.Label(row, text=shown, bg=LIST_BG, fg=LIST_TEXT, font=(FONT, 10), wraplength=self.hist_width - (80 if RETRO else 92),
+        body = tk.Label(row, text=shown, bg=LIST_BG, fg=LIST_TEXT, font=(FONT, 10), wraplength=self.hist_width - 80,
                         justify="left", anchor="w")
         body.pack(side="left", fill="x", expand=True, pady=7, padx=(0, 6))
-        tk.Frame(wrap, bg=LIST_HOVER if RETRO else LINE, height=1).pack(fill="x")
+        tk.Frame(wrap, bg=LIST_HOVER, height=1).pack(fill="x")
         parts = (row, when, body)
 
         def hover(on):
@@ -1336,8 +1095,6 @@ class App:
         self.hint.configure(text=msg or self.default_hint(), fg=color or MUTED)
 
     def flash_hint(self, msg):
-        if self.navs:
-            self.open_page("diktat")
         self.show_hint(msg, BAD)
         self.hint_reset = self.root.after(5000, self.show_hint)
 

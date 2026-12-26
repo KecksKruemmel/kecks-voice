@@ -59,17 +59,9 @@ Startet minimiert im Infobereich|Starts minimized in the tray|Démarre réduit d
 Version {}|Version {}|Version {}|Versión {}|Wersja {}|Sürüm {}
 Noch keine Diktate. Halte die Taste oben gedrückt und sprich.|No dictations yet. Hold the key above and speak.|Pas encore de dictée. Maintiens la touche ci-dessus et parle.|Aún no hay dictados. Mantén pulsada la tecla de arriba y habla.|Brak dyktand. Przytrzymaj klawisz powyżej i mów.|Henüz dikte yok. Yukarıdaki tuşu basılı tut ve konuş.
 Diktat|Dictation|Dictée|Dictado|Dyktando|Dikte
-Taste halten, sprechen, loslassen. Der Text landet dort, wo du gerade schreibst.|Hold the key, speak, let go. The text lands where you are typing.|Maintiens la touche, parle, relâche. Le texte arrive là où tu écris.|Mantén la tecla, habla y suelta. El texto aparece donde estés escribiendo.|Przytrzymaj klawisz, mów, puść. Tekst trafi tam, gdzie właśnie piszesz.|Tuşu tut, konuş, bırak. Metin yazdığın yere gelir.
-Sprache, Modell und Start|Language, model and startup|Langue, modèle et démarrage|Idioma, modelo e inicio|Język, model i uruchamianie|Dil, model ve başlangıç
 Erkennung|Recognition|Reconnaissance|Reconocimiento|Rozpoznawanie|Tanıma
 Gesprochene Sprache|Spoken language|Langue parlée|Idioma hablado|Język mowy|Konuşma dili
-Auto erkennt sie selbst|Auto detects it for you|Auto la détecte seul|Auto lo detecta solo|Auto wykrywa go samo|Auto kendisi algılar
 Sprache der App|App language|Langue de l'appli|Idioma de la app|Język aplikacji|Uygulama dili
-Auto nimmt die Sprache von Windows|Auto uses your Windows language|Auto suit la langue de Windows|Auto usa el idioma de Windows|Auto używa języka Windows|Auto, Windows dilini kullanır
-Programm|Program|Programme|Programa|Program|Program
-KecksVoice {}. Alles läuft auf deinem PC, nichts wird hochgeladen.|KecksVoice {}. Everything runs on your PC, nothing is uploaded.|KecksVoice {}. Tout tourne sur ton PC, rien n'est envoyé.|KecksVoice {}. Todo funciona en tu PC, no se sube nada.|KecksVoice {}. Wszystko działa na twoim PC, nic nie jest wysyłane.|KecksVoice {}. Her şey bilgisayarında çalışır, hiçbir şey yüklenmez.
-Glas und Amethyst brauchen Windows 11|Glass and Amethyst need Windows 11|Verre et Amethyst nécessitent Windows 11|Cristal y Amethyst necesitan Windows 11|Szkło i Amethyst wymagają Windows 11|Cam ve Amethyst için Windows 11 gerekir
-Retro ist das Gerät mit Schrauben und Tasten|Retro is the device with screws and keys|Rétro est l'appareil avec vis et touches|Retro es el aparato con tornillos y teclas|Retro to urządzenie ze śrubami i klawiszami|Retro, vidalı ve tuşlu cihazdır
 Kopiert|Copied|Copié|Copiado|Skopiowano|Kopyalandı
 Autostart ist nur unter Windows möglich.|Autostart only works on Windows.|Le démarrage auto ne marche que sous Windows.|El inicio automático solo funciona en Windows.|Autostart działa tylko w systemie Windows.|Otomatik başlatma yalnızca Windows'ta çalışır.
 Taste drücken|Press a key|Appuie|Pulsa una tecla|Naciśnij klawisz|Bir tuşa bas

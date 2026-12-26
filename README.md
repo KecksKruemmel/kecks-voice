@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.1.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
   <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
 </p>
 
@@ -40,16 +40,16 @@ Halte die Taste gedrückt (zum Beispiel Shift rechts, frei wählbar) und sprich.
   <img src="docs/overlay_done.png" alt="Anzeige nach dem Einfügen" width="360">
 </p>
 
-## Zwei Looks
+## Aussehen
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshot_dark.png" alt="KecksVoice im dunklen Design" width="340"><br><sub><b>Dunkel</b></sub></td>
-    <td align="center" width="50%"><img src="docs/screenshot_glass.png" alt="KecksVoice im Glas Design" width="340"><br><sub><b>Glas</b> mit dem Acrylic Hintergrund von Windows 11</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshot_dark.png" alt="KecksVoice im normalen Stil" width="340"><br><sub><b>Normal</b> mit dunklem Theme</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshot_retro.png" alt="KecksVoice im Retro Stil" width="340"><br><sub><b>Retro</b></sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>Umschalten unter <i>Einstellungen</i> und <i>Darstellung</i>. Der Wechsel passiert sofort.</sub></p>
+Stil und Farben stellst du direkt im Fenster unter <i>Einstellungen</i> um. Normal hat 14 Themes, darunter Glas mit dem Acrylic Hintergrund von Windows 11, Retro hat sechs Gehäuse.
 
 ## Was drin steckt
 
@@ -59,17 +59,18 @@ Halte die Taste gedrückt (zum Beispiel Shift rechts, frei wählbar) und sprich.
 * Ein lokales [Ollama](https://ollama.com) Modell glättet auf Wunsch Versprecher und Selbstkorrekturen.
 * Du siehst jederzeit, ob dein Mikrofon etwas hört und welches gerade aktiv ist.
 * Die letzten Diktate stehen im Fenster. Ein Klick kopiert sie erneut.
+* Sechs Sprachen für die App: Deutsch, Englisch, Französisch, Spanisch, Polnisch und Türkisch.
 * Läuft als Symbol im Infobereich, auf Wunsch startet es mit Windows.
 * Erkennt Deutsch und Englisch, mit fester Sprache oder automatisch.
 
 ## Schnellstart
 
 <p align="center">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.1.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
 </p>
 
 **So installierst du es:**
-1. [KecksVoice-Setup-2.0.exe](https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.0.exe) herunterladen und doppelklicken.
+1. [KecksVoice-Setup-2.1.exe](https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.1.exe) herunterladen und doppelklicken.
 2. Die Installation läuft ohne Administrator-Rechte. Sprache wählen, Weiter, Installieren.
 3. Fertig. KecksVoice startet am Ende automatisch.
 
@@ -98,7 +99,7 @@ Beim ersten Start lädt die App das Sprachmodell einmalig herunter. Danach funkt
 build.bat
 ```
 
-Den Installer baust du mit Inno Setup 7 aus `installer\KecksVoice.iss`. Ergebnis: `installer\out\KecksVoice-Setup-2.0.exe`.
+Den Installer baust du mit Inno Setup 7 aus `installer\KecksVoice.iss`. Ergebnis: `installer\out\KecksVoice-Setup-2.1.exe`.
 
 Danach liegt `dist\KecksVoice.exe` bereit. Auf dem Zielrechner wird kein Python gebraucht.
 

@@ -19,7 +19,6 @@ import sounddevice as sd
 from faster_whisper import WhisperModel
 from PIL import Image, ImageChops, ImageDraw, ImageTk
 
-import geraet
 import sprache
 import stoff
 import themen
@@ -37,7 +36,7 @@ except ImportError:
     winreg = None
 
 APP_NAME = "KecksVoice"
-VERSION = "2.1"
+VERSION = "2.2"
 FROZEN = getattr(sys, "frozen", False)
 BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "kecksvoice.json")
@@ -53,14 +52,10 @@ DEFAULTS = {
     "ollama_model": "llama3.2",
     "autostart": False,
     "theme": "dunkel",
-    "style": "normal",
-    "retro_theme": "geraet",
     "ui_language": "auto",
 }
 MODELS = [("tiny", "Tiny"), ("base", "Base"), ("small", "Small"), ("medium", "Medium"), ("large-v3", "Large")]
 THEMES = [(key, values[0]) for key, values in themen.THEMES.items()] + [("glass", "Glas"), ("amethyst", "Amethyst")]
-STYLES = [("normal", "Normal"), ("retro", "Retro")]
-RETRO_THEMES = [(key, values[0]) for key, values in geraet.LOOKS.items()]
 GLASS_THEMES = {"glass", "amethyst"}
 LANGS = [("auto", "Auto"), ("de", "Deutsch"), ("en", "Englisch")]
 KEY_NAMES = {
@@ -96,7 +91,6 @@ OV_TEXT = TEXT
 OV_MUTED = MUTED
 OV_ACCENT = ACCENT
 OV_GOOD = GOOD
-RETRO = None
 LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER = BG, TEXT, MUTED, SURFACE
 KEY = "#010101"
 
@@ -236,21 +230,9 @@ def blend(a, b, p):
     return tuple(int(x + (y - x) * p) for x, y in zip(rgb(a), rgb(b)))
 
 
-def retro_palette(look):
-    dark = look["dark"]
-    return {
-        "SURFACE": look["key"], "RAISED": look["key"], "HOVER": geraet.mix(look["key"], look["text"], 0.12),
-        "LINE": geraet.mix(look["plate"], "#000000", 0.35 if dark else 0.2),
-        "EDGE": geraet.mix(look["plate"], "#ffffff", 0.1 if dark else 0.5), "LIP": look["well"],
-        "TEXT": look["text"], "MUTED": look["muted"], "ACCENT": look["accent"], "ON_ACCENT": "#1e130c",
-        "GOOD": "#7fd68a" if dark else "#1f7a3a", "BAD": "#ff6b57" if dark else "#b3261a",
-        "OV_BG": look["plate"], "OV_LINE": geraet.mix(look["plate"], "#ffffff", 0.22),
-    }
-
-
 def pick_fonts():
     have = set(tkfont.families())
-    if not RETRO and {"Segoe UI Variable Text", "Segoe UI Variable Text Semibold"} <= have:
+    if {"Segoe UI Variable Text", "Segoe UI Variable Text Semibold"} <= have:
         return "Segoe UI Variable Text", "Segoe UI Variable Text Semibold"
     return "Segoe UI", "Segoe UI Semibold"
 
@@ -261,8 +243,8 @@ def plain_palette(theme):
     look = stoff.look(theme)
     plate, key, text, dark = look["plate"], look["key"], look["text"], look["dark"]
     return {
-        "BG": plate, "WELL": plate, "SURFACE": key, "RAISED": geraet.mix(key, text, 0.06 if dark else 0.0), "HOVER": geraet.mix(key, text, 0.12),
-        "LINE": geraet.mix(plate, "#000000", 0.35 if dark else 0.12), "EDGE": geraet.mix(plate, "#ffffff", 0.1 if dark else 0.8), "LIP": look["well"],
+        "BG": plate, "WELL": plate, "SURFACE": key, "RAISED": stoff.mix(key, text, 0.06 if dark else 0.0), "HOVER": stoff.mix(key, text, 0.12),
+        "LINE": stoff.mix(plate, "#000000", 0.35 if dark else 0.12), "EDGE": stoff.mix(plate, "#ffffff", 0.1 if dark else 0.8), "LIP": look["well"],
         "TEXT": text, "MUTED": look["muted"], "ACCENT": look["accent"], "ON_ACCENT": stoff.ink(look["accent"]), "GOOD": "#6fcf87" if dark else "#1f7a3a",
         "BAD": "#ff6b57" if dark else "#b3261a", "OV_BG": key, "OV_LINE": stoff.edge(key),
     }
@@ -274,27 +256,11 @@ def known_theme(cfg):
 
 
 def set_palette(cfg):
-    global BG, WELL, OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD, RETRO, LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER
-    RETRO = cfg.get("retro_theme", "geraet") if cfg.get("style") == "retro" else None
-    if RETRO:
-        look = geraet.look(RETRO)
-        BG = WELL = look["plate"]
-        globals().update(retro_palette(look))
-        LIST_BG, LIST_TEXT, LIST_MUTED = look["well"], "#ece9e4", "#96959c"
-        LIST_HOVER = geraet.mix(look["well"], "#ffffff", 0.08)
-    else:
-        globals().update(plain_palette(known_theme(cfg)))
-        LIST_BG = SURFACE if BG == GLASS_BG else stoff.deep(BG, SURFACE)
-        LIST_TEXT, LIST_MUTED, LIST_HOVER = TEXT, MUTED, geraet.mix(LIST_BG, TEXT, 0.08)
+    global OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD, LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER
+    globals().update(plain_palette(known_theme(cfg)))
+    LIST_BG = SURFACE if BG == GLASS_BG else stoff.deep(BG, SURFACE)
+    LIST_TEXT, LIST_MUTED, LIST_HOVER = TEXT, MUTED, stoff.mix(LIST_BG, TEXT, 0.08)
     OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD = TEXT, MUTED, ACCENT, GOOD
-
-
-def material():
-    return geraet if RETRO else stoff
-
-
-def caption(text):
-    return geraet.spaced(tr(text)) if RETRO else tr(text)
 
 
 class MARGINS(ctypes.Structure):
@@ -485,54 +451,8 @@ class Overlay:
     def restyle(self):
         self.rec_dot = dot(10, BAD)
         self.check = check_mark(14, OV_GOOD)
-        self.case = self._case() if RETRO else self._pill()
-
-    def _pill(self):
-        W, H = self.W, self.H
-        img = Image.new("RGBA", (W, H), rgba(KEY, 255))
-        img.alpha_composite(stoff.key(W, H, OV_BG, 0, radius=H // 2))
-        return img
-
-    def _case(self):
-        W, H = self.W, self.H
-        big = Image.new("RGBA", (W * SS, H * SS), rgba(KEY, 255))
-        d = ImageDraw.Draw(big)
-        d.rounded_rectangle([0, 0, W * SS - 1, H * SS - 1], radius=10 * SS, fill=rgb(LINE))
-        d.rounded_rectangle([0, 0, W * SS - 1, (H - 1) * SS - 1], radius=10 * SS, fill=rgb(OV_LINE))
-        d.rounded_rectangle([SS, SS, (W - 1) * SS - 1, (H - 1) * SS - 1], radius=9 * SS, fill=rgb(OV_BG))
-        img = down(big, W, H)
-        for x in (5, W - 21):
-            img.alpha_composite(geraet.screw(16), (x, H // 2 - 8))
-        img.alpha_composite(geraet.well(W - 58, H - 20, LIST_BG), (24, 5))
-        return img
-
-    def _draw_retro(self, state, t, text):
-        cy = self.H // 2
-        img = self.case.copy()
-        d = ImageDraw.Draw(img)
-        if state == "rec":
-            for i, v in enumerate(self.bars):
-                x = 148 + i * 5
-                lit = 1 + round(min(1.0, v * 1.3) * 6)
-                for n in range(7):
-                    color = (BAD if n > 5 else OV_ACCENT) if n < lit else geraet.mix(LIST_BG, "#ffffff", 0.1)
-                    d.rectangle([x, cy + 9 - n * 3, x + 3, cy + 10 - n * 3], fill=rgb(color))
-        elif state == "proc":
-            for i in range(3):
-                a = 0.2 + 0.8 * max(0.0, math.sin(t * 6 - i * 0.8))
-                img.alpha_composite(geraet.lamp(18, OV_ACCENT, round(a, 1)), (200 + i * 18, cy - 9))
-        if state in ("rec", "done"):
-            power = round(0.55 + 0.45 * math.sin(t * 6), 1) if state == "rec" else 1.0
-            img.alpha_composite(geraet.lamp(20, BAD if state == "rec" else "#7fd68a", power), (34, cy - 10))
-        self.photo = ImageTk.PhotoImage(img)
-        self.c.delete("all")
-        self.c.create_image(0, 0, image=self.photo, anchor="nw")
-        if state == "done":
-            self.c.create_text(60, cy, text=text if len(text) <= 24 else text[:23] + "…", fill=LIST_TEXT, anchor="w", font=(FONT, 10))
-        else:
-            label = "Aufnahme" if state == "rec" else "Wird verarbeitet"
-            self.c.create_text(60 if state == "rec" else 42, cy, text=geraet.spaced(tr(label)), fill=OV_ACCENT,
-                               anchor="w", font=(SEMI, 8))
+        self.case = Image.new("RGBA", (self.W, self.H), rgba(KEY, 255))
+        self.case.alpha_composite(stoff.key(self.W, self.H, OV_BG, 0, radius=self.H // 2))
 
     def show(self):
         if not self.visible:
@@ -547,11 +467,6 @@ class Overlay:
             self.visible = False
 
     def draw(self, state, level, t, text=""):
-        if RETRO:
-            if state == "rec":
-                self.bars.append(level)
-            self._draw_retro(state, t, text)
-            return
         W, H = self.W, self.H
         cy = H / 2
         img = Image.new("RGBA", (W * SS, H * SS), rgba(OV_ACCENT, 0))
@@ -626,7 +541,7 @@ class Segmented(tk.Canvas):
         spots = []
         for i, (v, _) in enumerate(self.options):
             on, x, y = v == self.value, gap + i % self.columns * sw, i // self.columns * self.step
-            plate = material().key(sw - gap, self.step - 10, HOVER if i == self.hover and not on else RAISED, down=on, glow=ACCENT if on else None)
+            plate = stoff.key(sw - gap, self.step - 10, HOVER if i == self.hover and not on else RAISED, down=on, glow=ACCENT if on else None)
             img.alpha_composite(plate, (x - 5, y))
             spots.append((x + (sw - gap) / 2, y + self.step / 2))
         self.photo = ImageTk.PhotoImage(img)
@@ -638,6 +553,30 @@ class Segmented(tk.Canvas):
             while size > 6 and tkfont.Font(family=face, size=size).measure(label) > sw - gap - 8:
                 size -= 1
             self.create_text(x, y, text=label, fill=TEXT if on else MUTED, font=(face, size))
+
+
+class ThemeChips(Segmented):
+    def _draw(self):
+        gap = 5
+        sw = (self.w - gap) // self.columns
+        img = Image.new("RGBA", (self.w, int(self["height"])), rgba(BG, 255))
+        labels = []
+        for i, (v, label) in enumerate(self.options):
+            on, x, y = v == self.value, gap + i % self.columns * sw, i // self.columns * self.step
+            own = plain_palette(v)
+            face = own["SURFACE"]
+            if i == self.hover and not on:
+                face = stoff.mix(face, own["TEXT"], 0.08)
+            img.alpha_composite(stoff.chip(sw - gap, self.step - 10, face, own["ACCENT"], ACCENT if on else None), (x - 5, y))
+            labels.append((x + 8, y + self.step / 2, label, own["TEXT"], on))
+        self.photo = ImageTk.PhotoImage(img)
+        self.delete("all")
+        self.create_image(0, 0, image=self.photo, anchor="nw")
+        for x, y, label, color, on in labels:
+            face, size = SEMI if on else FONT, 9
+            while size > 6 and tkfont.Font(family=face, size=size).measure(label) > sw - gap - 30:
+                size -= 1
+            self.create_text(x, y, text=label, fill=color, anchor="w", font=(face, size))
 
 
 class Toggle(tk.Canvas):
@@ -668,7 +607,7 @@ class Toggle(tk.Canvas):
             self.after(16, self._animate)
 
     def _draw(self):
-        self.photo = ImageTk.PhotoImage(material().switch(self.W - 8, self.H - 8, round(self.pos, 2), RETRO or (BG, ACCENT)))
+        self.photo = ImageTk.PhotoImage(stoff.switch(self.W - 8, self.H - 8, round(self.pos, 2), (BG, ACCENT)))
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
 
@@ -696,22 +635,20 @@ class KeyCap(tk.Canvas):
         w, h = 160, self.H
         self.configure(width=w)
         img = Image.new("RGBA", (w, h + 3), rgba(BG, 255))
-        img.alpha_composite(material().key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active, glow=ACCENT if self.active else None), (0, 0))
-        if RETRO:
-            img.alpha_composite(geraet.lamp(18, ACCENT, 1.0 if self.active else 0.0), (13, 14))
+        img.alpha_composite(stoff.key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active, glow=ACCENT if self.active else None), (0, 0))
         self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
-        self.create_text(w / 2 + (10 if RETRO else 0), h / 2 + 1, text=self.text, fill=TEXT, font=(SEMI, 10))
+        self.create_text(w / 2, h / 2 + 1, text=self.text, fill=TEXT, font=(SEMI, 10))
 
 
 class Meter(tk.Canvas):
     def __init__(self, master, segments=METER_SEGMENTS, seg_w=4, gap=2, height=14):
         width = segments * (seg_w + gap) - gap
         pad = 10
-        self.off = geraet.mix(LIST_BG, LIST_TEXT, 0.12)
+        self.off = stoff.mix(LIST_BG, LIST_TEXT, 0.12)
         super().__init__(master, width=width + 2 * pad, height=height + 2 * pad, bg=master.cget("bg"), highlightthickness=0)
-        self.photo = ImageTk.PhotoImage(material().well(width + pad, height + pad, LIST_BG))
+        self.photo = ImageTk.PhotoImage(stoff.well(width + pad, height + pad, LIST_BG))
         self.create_image(0, 0, image=self.photo, anchor="nw")
         self.items = [self.create_rectangle(pad + i * (seg_w + gap), pad, pad + i * (seg_w + gap) + seg_w, pad + height,
                                             fill=self.off, outline="") for i in range(segments)]
@@ -758,7 +695,6 @@ class App:
         self.capturing = False
         self.hist_rows = []
         self.dots = {}
-        self.screws = []
         self.hint_reset = None
         self.last_text = ""
         self.state_msg = None
@@ -794,7 +730,7 @@ class App:
     def _heading(self, parent, text, note=None):
         row = tk.Frame(parent, bg=BG)
         row.pack(fill="x", pady=(0, 10))
-        tk.Label(row, text=caption(text), bg=BG, fg=TEXT, font=(SEMI, 8 if RETRO else 10)).pack(side="left")
+        tk.Label(row, text=tr(text), bg=BG, fg=TEXT, font=(SEMI, 10)).pack(side="left")
         if note:
             tk.Label(row, text=tr(note), bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="right")
         return row
@@ -814,13 +750,10 @@ class App:
         sprache.set(self.cfg["ui_language"])
         set_palette(self.cfg)
         FONT, SEMI = pick_fonts()
-        glass = not RETRO and known_theme(self.cfg) in GLASS_THEMES
+        glass = known_theme(self.cfg) in GLASS_THEMES
         self.dots = {}
         if self.body is not None:
             self.body.destroy()
-        for old in self.screws:
-            old.destroy()
-        self.screws = []
         self.root.configure(bg=WELL)
         self.hist_rows = []
         self._build()
@@ -840,18 +773,13 @@ class App:
     def _build(self):
         body = self.body = tk.Frame(self.root, bg=BG)
         body.pack(fill="both", expand=True, padx=PAD, pady=(16, 14))
-        if RETRO:
-            self.screw = ImageTk.PhotoImage(geraet.screw(18))
-        for x, y, corner in ((0, 0, "nw"), (1, 0, "ne"), (0, 1, "sw"), (1, 1, "se")) if RETRO else ():
-            head = tk.Label(self.root, image=self.screw, bg=BG, bd=0)
-            head.place(relx=x, rely=y, x=4 - 8 * x, y=4 - 8 * y, anchor=corner)
-            self.screws.append(head)
 
         head = tk.Frame(body, bg=BG)
         head.pack(fill="x")
         self.logo_photo = ImageTk.PhotoImage(cookie_image(22))
         tk.Label(head, image=self.logo_photo, bg=BG).pack(side="left")
-        tk.Label(head, text=APP_NAME, bg=BG, fg=TEXT, font=(SEMI, 12)).pack(side="left", padx=(8, 0))
+        tk.Label(head, text="Kecks", bg=BG, fg=TEXT, bd=0, padx=0, font=(SEMI, 12)).pack(side="left", padx=(8, 0))
+        tk.Label(head, text="Voice", bg=BG, fg=ACCENT, bd=0, padx=0, font=(SEMI, 12)).pack(side="left")
         self.status = tk.Label(head, bg=BG, fg=TEXT, font=(FONT, 9))
         self.status.pack(side="right")
         self.status_dot = tk.Label(head, bg=BG)
@@ -881,19 +809,14 @@ class App:
         self._heading(body, "Letzte Diktate", "Klicken zum Kopieren")
         shell = tk.Canvas(body, width=IW, height=140, bg=BG, highlightthickness=0)
         shell.pack(fill="x")
-        self.shell_photo = ImageTk.PhotoImage(material().well(IW - 10, 130, LIST_BG))
+        self.shell_photo = ImageTk.PhotoImage(stoff.well(IW - 10, 130, LIST_BG))
         shell.create_image(0, 0, image=self.shell_photo, anchor="nw")
         shell.create_window(13, 13, window=self._history_list(shell, IW - 26, 114), anchor="nw")
         self._rule(body, 10, 16)
 
         self._heading(body, "Einstellungen")
-        row = self._row(body, "Stil", pady=(0, 10))
-        Segmented(row, STYLES, self.cfg.get("style", "normal"), self.on_style, 150).pack(side="right")
-        self._row(body, "Gehäuse" if RETRO else "Theme", pady=(0, 4))
-        if RETRO:
-            Segmented(body, RETRO_THEMES, RETRO, self.on_theme, IW).pack(pady=(0, 12))
-        else:
-            Segmented(body, THEMES, known_theme(self.cfg), self.on_theme, IW, 5).pack(pady=(0, 12))
+        self._row(body, "Theme", pady=(0, 4))
+        ThemeChips(body, THEMES, known_theme(self.cfg), self.on_theme, IW, 4).pack(pady=(0, 12))
         row = self._row(body, "Gesprochene Sprache", pady=(0, 10))
         Segmented(row, LANGS, self.cfg["language"], self.on_lang, 210).pack(side="right")
         row = self._row(body, "Sprache der App")
@@ -966,7 +889,7 @@ class App:
 
         def copy(_):
             pyperclip.copy(text)
-            when.configure(text=tr("Kopiert"), fg="#7fd68a" if RETRO else GOOD)
+            when.configure(text=tr("Kopiert"), fg=GOOD)
             self.root.after(1200, lambda: when.winfo_exists() and when.configure(text=stamp, fg=LIST_MUTED))
 
         for p in parts:
@@ -977,13 +900,8 @@ class App:
             self.hist_rows.pop().destroy()
         self.hist_canvas.yview_moveto(0)
 
-    def on_style(self, value):
-        self.cfg["style"] = value
-        save_config(self.cfg)
-        self.rebuild()
-
     def on_theme(self, value):
-        self.cfg["retro_theme" if RETRO else "theme"] = value
+        self.cfg["theme"] = value
         save_config(self.cfg)
         self.rebuild()
 
@@ -1104,7 +1022,7 @@ class App:
         name, title = STATUS[state]
         color = globals()[name]
         if color not in self.dots:
-            self.dots[color] = ImageTk.PhotoImage(geraet.lamp(18, color) if RETRO else dot(8, color))
+            self.dots[color] = ImageTk.PhotoImage(dot(8, color))
         self.status_dot.configure(image=self.dots[color])
         self.status.configure(text=tr(title))
         if state == "done":

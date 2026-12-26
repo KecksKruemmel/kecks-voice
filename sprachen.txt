@@ -17,13 +17,6 @@ Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
 An|On|Activé|Sí|Wł.|Açık
 Aus|Off|Désactivé|No|Wył.|Kapalı
 Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
-Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
-Silber|Silver|Argent|Plata|Srebro|Gümüş
-Creme|Cream|Crème|Crema|Kremowy|Krem
-Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
-Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
-Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
-Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
 Glas|Glass|Verre|Cristal|Szkło|Cam
 Deutsch|German|Allemand|Alemán|Niemiecki|Almanca
 Englisch|English|Anglais|Inglés|Angielski|İngilizce
@@ -46,7 +39,6 @@ Der Glas-Effekt braucht Windows 11.|The glass effect needs Windows 11.|L'effet v
 Zum Diktieren gedrückt halten|Hold to dictate|Maintenir pour dicter|Mantén pulsada para dictar|Przytrzymaj, aby dyktować|Dikte için basılı tut
 Letzte Diktate|Recent dictations|Dernières dictées|Últimos dictados|Ostatnie dyktanda|Son dikteler
 Klicken zum Kopieren|Click to copy|Cliquer pour copier|Clic para copiar|Kliknij, aby skopiować|Kopyalamak için tıkla
-Gehäuse|Case|Boîtier|Carcasa|Obudowa|Kasa
 Modell|Model|Modèle|Modelo|Model|Model
 Größer ist genauer, aber langsamer.|Bigger is more accurate, but slower.|Plus grand : plus précis, mais plus lent.|Más grande es más preciso, pero más lento.|Większy jest dokładniejszy, ale wolniejszy.|Büyük olan daha doğru ama daha yavaştır.
 Größer ist genauer, aber langsamer|Bigger is better, but slower|Plus grand, plus précis, plus lent|Más grande: mejor, pero lento|Większy: dokładny, ale wolny|Büyük: daha doğru, daha yavaş
@@ -71,6 +63,3 @@ Drück die neue Taste. Esc bricht ab.|Press the new key. Esc cancels.|Appuie sur
 Modell {} wird geladen. Beim ersten Start dauert das etwas länger.|Loading model {}. The first start takes a little longer.|Chargement du modèle {}. Le premier démarrage est un peu plus long.|Cargando el modelo {}. La primera vez tarda un poco más.|Wczytuję model {}. Pierwsze uruchomienie trwa trochę dłużej.|{} modeli yükleniyor. İlk açılış biraz daha uzun sürer.
 Klick auf die Taste, um eine andere zu wählen.|Click the key to choose another one.|Clique sur la touche pour en choisir une autre.|Haz clic en la tecla para elegir otra.|Kliknij klawisz, aby wybrać inny.|Başka bir tuş seçmek için tuşa tıkla.
 Unbekannter Fehler.|Unknown error.|Erreur inconnue.|Error desconocido.|Nieznany błąd.|Bilinmeyen hata.
-Nuss|Walnut|Noyer|Nogal|Orzech|Ceviz
-Nacht|Night|Nuit|Noche|Noc|Gece
-Funk|Radio|Radio|Radio|Radio|Telsiz

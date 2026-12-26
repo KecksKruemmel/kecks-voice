@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer\KecksVoice.iss   (Ergebnis: installer\out\KecksVoice-Setup-<Version>.exe)
 
 #define AppName "KecksVoice"
-#define AppVersion "2.1"
+#define AppVersion "2.2"
 #define AppPublisher "KecksKruemmel"
 #define AppURL "https://github.com/KecksKruemmel/kecks-voice"
 #define AppExe "KecksVoice.exe"

@@ -36,7 +36,7 @@ except ImportError:
     winreg = None
 
 APP_NAME = "KecksVoice"
-VERSION = "2.2"
+VERSION = "2.3"
 FROZEN = getattr(sys, "frozen", False)
 BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "kecksvoice.json")
@@ -45,7 +45,7 @@ SAMPLE_RATE = 16000
 MIN_SECONDS = 0.4
 
 DEFAULTS = {
-    "hotkey": "right ctrl",
+    "hotkey": "right shift",
     "model": "small",
     "language": "auto",
     "ollama": False,
@@ -69,6 +69,7 @@ KEY_NAMES = {
 }
 BLOCKED_KEYS = {"space", "enter", "backspace", "tab", "delete", "esc", "shift", "ctrl", "alt",
                 "left windows", "right windows", "windows"}
+SHARED_CODES = {"right ctrl": 29, "right alt": 56}
 
 GLASS_BG = "#000000"
 BG = "#171310"
@@ -91,7 +92,7 @@ OV_TEXT = TEXT
 OV_MUTED = MUTED
 OV_ACCENT = ACCENT
 OV_GOOD = GOOD
-LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER = BG, TEXT, MUTED, SURFACE
+LIST_BG, LIST_TEXT, LIST_MUTED = BG, TEXT, MUTED
 KEY = "#010101"
 
 PALETTE_NAMES = ("SURFACE", "RAISED", "HOVER", "LINE", "EDGE", "LIP", "TEXT", "MUTED",
@@ -109,7 +110,6 @@ SS = 4
 RADIUS = 6
 WIN_W, PAD = 420, 24
 IW = WIN_W - 2 * PAD
-METER_SEGMENTS = 24
 
 FILLERS = {
     "de": r"\b(?:äh+m?|ähm+|öh+m?|öhm+|hm+|mhm+)\b",
@@ -185,12 +185,6 @@ def down(img, w, h):
     return img.resize((int(w), int(h)), Image.Resampling.BOX)
 
 
-def fade(img, a):
-    out = img.copy()
-    out.putalpha(img.getchannel("A").point(lambda v: int(v * a)))
-    return out
-
-
 def cookie_image(size=64, bite=True):
     S = size * SS
     u = S / 100
@@ -208,13 +202,6 @@ def cookie_image(size=64, bite=True):
         for cx, cy, r in ((88, 13, 14), (98, 29, 12), (75, 3, 11)):
             md.ellipse([(cx - r) * u, (cy - r) * u, (cx + r) * u, (cy + r) * u], fill=0)
         img.putalpha(ImageChops.multiply(img.getchannel("A"), mask))
-    return down(img, size, size)
-
-
-def dot(size, color):
-    S = size * SS
-    img = Image.new("RGBA", (S, S), rgba(color, 0))
-    ImageDraw.Draw(img).ellipse([0, 0, S - 1, S - 1], fill=rgba(color, 255))
     return down(img, size, size)
 
 
@@ -244,7 +231,7 @@ def plain_palette(theme):
     plate, key, text, dark = look["plate"], look["key"], look["text"], look["dark"]
     return {
         "BG": plate, "WELL": plate, "SURFACE": key, "RAISED": stoff.mix(key, text, 0.06 if dark else 0.0), "HOVER": stoff.mix(key, text, 0.12),
-        "LINE": stoff.mix(plate, "#000000", 0.35 if dark else 0.12), "EDGE": stoff.mix(plate, "#ffffff", 0.1 if dark else 0.8), "LIP": look["well"],
+        "LINE": stoff.mix(plate, "#000000", 0.35 if dark else 0.12), "EDGE": stoff.mix(plate, text, 0.1), "LIP": look["well"],
         "TEXT": text, "MUTED": look["muted"], "ACCENT": look["accent"], "ON_ACCENT": stoff.ink(look["accent"]), "GOOD": "#6fcf87" if dark else "#1f7a3a",
         "BAD": "#ff6b57" if dark else "#b3261a", "OV_BG": key, "OV_LINE": stoff.edge(key),
     }
@@ -256,10 +243,10 @@ def known_theme(cfg):
 
 
 def set_palette(cfg):
-    global OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD, LIST_BG, LIST_TEXT, LIST_MUTED, LIST_HOVER
+    global OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD, LIST_BG, LIST_TEXT, LIST_MUTED
     globals().update(plain_palette(known_theme(cfg)))
     LIST_BG = SURFACE if BG == GLASS_BG else stoff.deep(BG, SURFACE)
-    LIST_TEXT, LIST_MUTED, LIST_HOVER = TEXT, MUTED, stoff.mix(LIST_BG, TEXT, 0.08)
+    LIST_TEXT, LIST_MUTED = TEXT, MUTED
     OV_TEXT, OV_MUTED, OV_ACCENT, OV_GOOD = TEXT, MUTED, ACCENT, GOOD
 
 
@@ -292,7 +279,8 @@ def style_window(root, glass):
 
 
 def clean_rules(text, lang):
-    text = re.sub(FILLERS.get(lang, FILLERS["en"]), "", text, flags=re.IGNORECASE)
+    if lang in FILLERS:
+        text = re.sub(FILLERS[lang], "", text, flags=re.IGNORECASE)
     text = re.sub(r"\s+,", ",", text)
     text = re.sub(r",(\s*,)+", ",", text)
     text = re.sub(r"\s{2,}", " ", text).strip(" ,")
@@ -321,20 +309,49 @@ def clean_llm(text, model):
 
 
 def paste(text):
-    old = None
     try:
         old = pyperclip.paste()
+        restorable = old or not ctypes.windll.user32.CountClipboardFormats()
     except Exception:
-        pass
+        restorable = False
+    if not restorable:
+        keyboard.write(" ".join(text.split()))
+        return
     pyperclip.copy(text)
     time.sleep(0.05)
     keyboard.send("ctrl+v")
-    time.sleep(0.15)
-    if old is not None:
-        try:
+    time.sleep(0.5)
+    try:
+        if pyperclip.paste() == text:
             pyperclip.copy(old)
-        except Exception:
-            pass
+    except Exception:
+        pass
+
+
+def key_filter(name):
+    names, code = {name}, SHARED_CODES.get(name)
+    if code:
+        buffer = ctypes.create_unicode_buffer(64)
+        if ctypes.windll.user32.GetKeyNameTextW(code << 16 | 1 << 24, buffer, 64):
+            names.add(keyboard.normalize_name(buffer.value))
+    return code or name, lambda e: e.scan_code not in SHARED_CODES.values() or e.name in names
+
+
+def claim_instance(show):
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateEventW.restype = ctypes.c_void_p
+    kernel.CreateEventW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p]
+    kernel.SetEvent.argtypes = kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    signal = kernel.CreateEventW(None, False, False, APP_NAME + ".show")
+    if ctypes.get_last_error() not in (5, 183):
+        return lambda: bool(signal) and kernel.WaitForSingleObject(signal, 0) == 0
+    if signal:
+        if show:
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
+            kernel.SetEvent(signal)
+        kernel.CloseHandle(signal)
+    return None
 
 
 class Engine:
@@ -348,35 +365,61 @@ class Engine:
         self.lock = threading.Lock()
         self.jobs = queue.Queue()
         self.stream = None
+        self.heard = 0.0
+        self.mic_retry = 0.0
+        self.mic_error = None
 
     def load_model(self):
-        self.model = None
-        self.events.put(("loading", self.cfg["model"]))
+        name = self.cfg["model"]
+        self.events.put(("loading", name))
         try:
-            self.model = WhisperModel(self.cfg["model"], device="cpu", compute_type="int8")
-            self.events.put(("ready", None))
+            model = WhisperModel(name, device="cpu", compute_type="int8")
         except Exception as e:
-            self.events.put(("error", tr("Das Modell konnte nicht geladen werden: {}").format(e)))
+            if name == self.cfg["model"]:
+                self.events.put(("error", tr("Das Modell konnte nicht geladen werden: {}").format(e)))
+            return
+        if name == self.cfg["model"]:
+            self.model = model
+            self.events.put(("ready", None))
 
     def start_audio(self):
-        try:
-            self.stream = sd.InputStream(
-                samplerate=SAMPLE_RATE, channels=1, dtype="float32", callback=self._cb
-            )
-            self.stream.start()
-            self.events.put(("mic", sd.query_devices(kind="input")["name"]))
-        except Exception as e:
-            self.events.put(("error", tr("Kein Mikrofon verfügbar: {}").format(e)))
+        self.open_mic()
         threading.Thread(target=self._worker, daemon=True).start()
 
+    def open_mic(self):
+        if self.stream is not None and time.monotonic() - self.heard < 1.0:
+            return True
+        if time.monotonic() < self.mic_retry:
+            return False
+        try:
+            if self.stream is not None:
+                self.stream.close()
+                self.stream = None
+            sd._terminate()
+            sd._initialize()
+            stream = sd.InputStream(
+                samplerate=SAMPLE_RATE, channels=1, dtype="float32", callback=self._cb
+            )
+            stream.start()
+            self.stream, self.heard, self.mic_error = stream, time.monotonic(), None
+            self.events.put(("mic", sd.query_devices(kind="input")["name"]))
+            return True
+        except Exception as e:
+            self.level = 0.0
+            self.mic_retry = time.monotonic() + 2.0
+            self.mic_error = tr("Kein Mikrofon verfügbar: {}").format(e)
+            self.events.put(("error", self.mic_error))
+            return False
+
     def _cb(self, indata, frames, t, status):
+        self.heard = time.monotonic()
         rms = float(np.sqrt(np.mean(indata ** 2)))
         self.level = min(1.0, rms * 14)
         if self.recording:
             self.frames.append(indata.copy())
 
     def start(self):
-        if self.model is None:
+        if self.model is None or self.recording or not self.open_mic():
             return
         with self.lock:
             if self.recording:
@@ -417,17 +460,21 @@ class Engine:
                 if self.cfg["ollama"]:
                     text = clean_llm(text, self.cfg["ollama_model"])
                 if text:
-                    paste(text)
                     self.events.put(("done", text))
+                    paste(text)
                 else:
                     self.events.put(("state", "idle"))
             except Exception as e:
                 self.events.put(("error", tr("Fehler bei der Erkennung: {}").format(e)))
 
 
+def clock(seconds):
+    return f"{int(seconds) // 60}:{int(seconds) % 60:02}"
+
+
 class Overlay:
-    W, H = 300, 52
-    BARS = 24
+    W, H = 300, 48
+    BARS = 36
 
     def __init__(self, root):
         self.win = tk.Toplevel(root)
@@ -449,10 +496,9 @@ class Overlay:
         self.restyle()
 
     def restyle(self):
-        self.rec_dot = dot(10, BAD)
         self.check = check_mark(14, OV_GOOD)
         self.case = Image.new("RGBA", (self.W, self.H), rgba(KEY, 255))
-        self.case.alpha_composite(stoff.key(self.W, self.H, OV_BG, 0, radius=self.H // 2))
+        self.case.alpha_composite(stoff.key(self.W, self.H, OV_BG, 0, radius=10))
 
     def show(self):
         if not self.visible:
@@ -466,14 +512,14 @@ class Overlay:
             self.win.withdraw()
             self.visible = False
 
-    def draw(self, state, level, t, text=""):
+    def draw(self, state, level, t, text="", seconds=0):
         W, H = self.W, self.H
         cy = H / 2
         img = Image.new("RGBA", (W * SS, H * SS), rgba(OV_ACCENT, 0))
         d = ImageDraw.Draw(img)
         if state == "rec":
             self.bars.append(level)
-            x = 136
+            x = 20
             for v in self.bars:
                 h = 3 + min(1.0, v * 1.3) * 24
                 d.rounded_rectangle([x * SS, (cy - h / 2) * SS, (x + 3) * SS, (cy + h / 2) * SS],
@@ -487,9 +533,7 @@ class Overlay:
                 d.ellipse([(x - r) * SS, (cy - r) * SS, (x + r) * SS, (cy + r) * SS], fill=color)
         frame = self.case.copy()
         frame.alpha_composite(down(img, W, H))
-        if state == "rec":
-            frame.alpha_composite(fade(self.rec_dot, 0.55 + 0.45 * math.sin(t * 6)), (22, int(cy - 5)))
-        elif state == "done":
+        if state == "done":
             frame.alpha_composite(self.check, (20, int(cy - 7)))
         self.photo = ImageTk.PhotoImage(frame)
 
@@ -497,9 +541,9 @@ class Overlay:
         c.delete("all")
         c.create_image(0, 0, image=self.photo, anchor="nw")
         if state == "rec":
-            c.create_text(42, cy, text=tr("Aufnahme"), fill=OV_TEXT, anchor="w", font=(SEMI, 10))
+            c.create_text(W - 20, cy, text=clock(seconds), fill=OV_TEXT, anchor="e", font=(FONT, 10))
         elif state == "proc":
-            c.create_text(24, cy, text=tr("Wird verarbeitet"), fill=OV_TEXT, anchor="w", font=(SEMI, 10))
+            c.create_text(24, cy, text=tr("Wird verarbeitet"), fill=OV_TEXT, anchor="w", font=(FONT, 10))
         elif state == "done":
             preview = text if len(text) <= 32 else text[:31] + "…"
             c.create_text(42, cy, text=preview, fill=OV_TEXT, anchor="w", font=(FONT, 10))
@@ -537,22 +581,24 @@ class Segmented(tk.Canvas):
     def _draw(self):
         gap = 5
         sw = (self.w - gap) // self.columns
-        img = Image.new("RGBA", (self.w, int(self["height"])), rgba(BG, 255))
+        height = int(self["height"])
+        img = Image.new("RGBA", (self.w, height), rgba(BG, 255))
+        img.alpha_composite(stoff.well(self.w - 10, height - 10, LIST_BG))
         spots = []
         for i, (v, _) in enumerate(self.options):
             on, x, y = v == self.value, gap + i % self.columns * sw, i // self.columns * self.step
-            plate = stoff.key(sw - gap, self.step - 10, HOVER if i == self.hover and not on else RAISED, down=on, glow=ACCENT if on else None)
-            img.alpha_composite(plate, (x - 5, y))
+            if on:
+                img.alpha_composite(stoff.key(sw - gap - 2, self.step - 14, RAISED, 0, down=True, radius=5), (x + 2, y + 7))
             spots.append((x + (sw - gap) / 2, y + self.step / 2))
         self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
-        for (x, y), (v, label) in zip(spots, self.options):
-            on = v == self.value
-            face, size = SEMI if on else FONT, 9
-            while size > 6 and tkfont.Font(family=face, size=size).measure(label) > sw - gap - 8:
+        for i, ((x, y), (v, label)) in enumerate(zip(spots, self.options)):
+            size = 9
+            while size > 6 and tkfont.Font(family=FONT, size=size).measure(label) > sw - gap - 8:
                 size -= 1
-            self.create_text(x, y, text=label, fill=TEXT if on else MUTED, font=(face, size))
+            fill = ACCENT if v == self.value else TEXT if i == self.hover else MUTED
+            self.create_text(x, y, text=label, fill=fill, font=(FONT, size))
 
 
 class ThemeChips(Segmented):
@@ -567,16 +613,16 @@ class ThemeChips(Segmented):
             face = own["SURFACE"]
             if i == self.hover and not on:
                 face = stoff.mix(face, own["TEXT"], 0.08)
-            img.alpha_composite(stoff.chip(sw - gap, self.step - 10, face, own["ACCENT"], ACCENT if on else None), (x - 5, y))
+            img.alpha_composite(stoff.chip(sw - gap, self.step - 10, face, own["ACCENT"], on), (x - 5, y))
             labels.append((x + 8, y + self.step / 2, label, own["TEXT"], on))
         self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
         for x, y, label, color, on in labels:
-            face, size = SEMI if on else FONT, 9
-            while size > 6 and tkfont.Font(family=face, size=size).measure(label) > sw - gap - 30:
+            size = 9
+            while size > 6 and tkfont.Font(family=FONT, size=size).measure(label) > sw - gap - (50 if on else 30):
                 size -= 1
-            self.create_text(x, y, text=label, fill=color, anchor="w", font=(face, size))
+            self.create_text(x, y, text=label, fill=color, anchor="w", font=(FONT, size))
 
 
 class Toggle(tk.Canvas):
@@ -613,9 +659,10 @@ class Toggle(tk.Canvas):
 
 
 class KeyCap(tk.Canvas):
-    H = 44
+    H = 40
 
-    def __init__(self, master, text, command):
+    def __init__(self, master, text, command, width=160):
+        self.w = width
         super().__init__(master, height=self.H + 3, bg=master.cget("bg"), highlightthickness=0, cursor="hand2")
         self.hover = self.active = False
         self.bind("<Button-1>", lambda e: command())
@@ -632,38 +679,39 @@ class KeyCap(tk.Canvas):
         self._draw()
 
     def _draw(self):
-        w, h = 160, self.H
+        w, h = self.w, self.H
         self.configure(width=w)
         img = Image.new("RGBA", (w, h + 3), rgba(BG, 255))
-        img.alpha_composite(stoff.key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active, glow=ACCENT if self.active else None), (0, 0))
+        img.alpha_composite(stoff.key(w - 10, h - 7, HOVER if self.hover else RAISED, down=self.active), (0, 0))
         self.photo = ImageTk.PhotoImage(img)
         self.delete("all")
         self.create_image(0, 0, image=self.photo, anchor="nw")
-        self.create_text(w / 2, h / 2 + 1, text=self.text, fill=TEXT, font=(SEMI, 10))
+        self.create_text(w / 2, h / 2 + 1, text=self.text, fill=ACCENT if self.active else TEXT, font=(FONT, 10))
 
 
 class Meter(tk.Canvas):
-    def __init__(self, master, segments=METER_SEGMENTS, seg_w=4, gap=2, height=14):
-        width = segments * (seg_w + gap) - gap
-        pad = 10
-        self.off = stoff.mix(LIST_BG, LIST_TEXT, 0.12)
-        super().__init__(master, width=width + 2 * pad, height=height + 2 * pad, bg=master.cget("bg"), highlightthickness=0)
-        self.photo = ImageTk.PhotoImage(stoff.well(width + pad, height + pad, LIST_BG))
-        self.create_image(0, 0, image=self.photo, anchor="nw")
-        self.items = [self.create_rectangle(pad + i * (seg_w + gap), pad, pad + i * (seg_w + gap) + seg_w, pad + height,
-                                            fill=self.off, outline="") for i in range(segments)]
-        self.shown = -1
-        self.peak = 0.0
+
+    def __init__(self, master, width, height=34):
+        super().__init__(master, width=width, height=height, bg=LIST_BG, highlightthickness=0)
+        self.rest = stoff.mix(LIST_BG, LIST_TEXT, 0.3)
+        self.middle, self.reach = height / 2, height / 2 - 1
+        self.items = [self.create_rectangle(x, self.middle - 1, x + 2, self.middle + 1, fill=self.rest, outline="") for x in range(0, width - 2, 5)]
+        self.levels = collections.deque([1] * len(self.items), maxlen=len(self.items))
+        self.color = self.rest
+        self.still = 0
 
     def update_level(self, level, color):
-        self.peak = max(level, self.peak * 0.85)
-        n = round(min(1.0, self.peak * 1.4) * len(self.items))
-        key = (n, color)
-        if key == self.shown:
+        size = max(1, round(min(1.0, level * 1.4) * self.reach))
+        self.still = self.still + 1 if size == 1 else 0
+        if color != self.color:
+            self.color = color
+            for item in self.items:
+                self.itemconfigure(item, fill=color)
+        if self.still > len(self.items):
             return
-        self.shown = key
-        for i, item in enumerate(self.items):
-            self.itemconfigure(item, fill=color if i < n else self.off)
+        self.levels.append(size)
+        for i, (item, h) in enumerate(zip(self.items, self.levels)):
+            self.coords(item, i * 5, self.middle - h, i * 5 + 2, self.middle + h)
 
 
 class LinkButton(tk.Label):
@@ -675,17 +723,18 @@ class LinkButton(tk.Label):
 
 
 STATUS = {
-    "loading": ("MUTED", "Modell wird geladen"),
-    "idle": ("GOOD", "Bereit"),
-    "rec": ("BAD", "Aufnahme"),
-    "proc": ("ACCENT", "Wird verarbeitet"),
-    "done": ("GOOD", "Eingefügt"),
-    "error": ("BAD", "Fehler"),
+    "loading": "Modell wird geladen",
+    "idle": "Bereit",
+    "rec": "Aufnahme",
+    "proc": "Wird verarbeitet",
+    "done": "Eingefügt",
+    "error": "Fehler",
 }
 
 
 class App:
-    def __init__(self):
+    def __init__(self, window_wanted=lambda: False):
+        self.window_wanted = window_wanted
         self.cfg = load_config()
         self.events = queue.Queue()
         self.engine = Engine(self.cfg, self.events)
@@ -694,7 +743,8 @@ class App:
         self.hook_handles = []
         self.capturing = False
         self.hist_rows = []
-        self.dots = {}
+        self.rec_since = 0.0
+        self.page = "main"
         self.hint_reset = None
         self.last_text = ""
         self.state_msg = None
@@ -724,16 +774,7 @@ class App:
         self.engine.load_model()
 
     def _rule(self, parent, top=18, bottom=16):
-        tk.Frame(parent, bg=LINE, height=1).pack(fill="x", pady=(top, 0))
-        tk.Frame(parent, bg=EDGE, height=1).pack(fill="x", pady=(0, bottom - 1))
-
-    def _heading(self, parent, text, note=None):
-        row = tk.Frame(parent, bg=BG)
-        row.pack(fill="x", pady=(0, 10))
-        tk.Label(row, text=tr(text), bg=BG, fg=TEXT, font=(SEMI, 10)).pack(side="left")
-        if note:
-            tk.Label(row, text=tr(note), bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="right")
-        return row
+        tk.Frame(parent, bg=EDGE, height=1).pack(fill="x", pady=(top, bottom))
 
     def _row(self, parent, title, sub=None, pady=(0, 14)):
         row = tk.Frame(parent, bg=BG)
@@ -751,14 +792,14 @@ class App:
         set_palette(self.cfg)
         FONT, SEMI = pick_fonts()
         glass = known_theme(self.cfg) in GLASS_THEMES
-        self.dots = {}
         if self.body is not None:
             self.body.destroy()
         self.root.configure(bg=WELL)
         self.hist_rows = []
         self._build()
-        for text, stamp in reversed(self.history):
-            self.add_history(text, stamp)
+        if self.page == "main":
+            for text, stamp in reversed(self.history):
+                self.add_history(text, stamp)
         self.set_state(self.state, self.state_msg)
         self.root.update_idletasks()
         self.root.geometry(f"{WIN_W}x{self.root.winfo_reqheight()}")
@@ -774,61 +815,72 @@ class App:
         body = self.body = tk.Frame(self.root, bg=BG)
         body.pack(fill="both", expand=True, padx=PAD, pady=(16, 14))
 
+        (self._settings_page if self.page == "settings" else self._main_page)(body)
+
+    def go(self, page):
+        if self.capturing:
+            return
+        self.page = page
+        self.rebuild()
+
+    def _main_page(self, body):
         head = tk.Frame(body, bg=BG)
-        head.pack(fill="x")
-        self.logo_photo = ImageTk.PhotoImage(cookie_image(22))
-        tk.Label(head, image=self.logo_photo, bg=BG).pack(side="left")
-        tk.Label(head, text="Kecks", bg=BG, fg=TEXT, bd=0, padx=0, font=(SEMI, 12)).pack(side="left", padx=(8, 0))
-        tk.Label(head, text="Voice", bg=BG, fg=ACCENT, bd=0, padx=0, font=(SEMI, 12)).pack(side="left")
-        self.status = tk.Label(head, bg=BG, fg=TEXT, font=(FONT, 9))
-        self.status.pack(side="right")
-        self.status_dot = tk.Label(head, bg=BG)
-        self.status_dot.pack(side="right", padx=(0, 6))
-        self._rule(body, 14, 18)
+        head.pack(fill="x", pady=(0, 14))
+        tk.Label(head, text="Kecks", bg=BG, fg=TEXT, bd=0, padx=0, font=(SEMI, 13)).pack(side="left")
+        tk.Label(head, text="Voice", bg=BG, fg=ACCENT, bd=0, padx=0, font=(SEMI, 13)).pack(side="left")
+        LinkButton(head, "Einstellungen", lambda: self.go("settings")).pack(side="right")
 
-        tk.Label(body, text=tr("Zum Diktieren gedrückt halten"), bg=BG, fg=MUTED, font=(FONT, 9)).pack(anchor="w")
-        key_row = tk.Frame(body, bg=BG)
-        key_row.pack(fill="x", pady=(6, 0))
-        self.keycap = KeyCap(key_row, key_label(self.cfg["hotkey"]), self.capture_hotkey)
-        self.keycap.pack(side="left")
-        mic = tk.Frame(key_row, bg=BG)
-        mic.pack(side="right", pady=(4, 0))
-        self.meter = Meter(mic)
-        self.meter.pack(anchor="e")
-        self.mic_label = tk.Label(mic, text=tr(self.mic_name), bg=BG, fg=MUTED, font=(FONT, 8),
-                                  anchor="e")
-        self.mic_label.pack(anchor="e", pady=(5, 0))
-        hint_box = tk.Frame(body, bg=BG, height=44)
-        hint_box.pack(fill="x", pady=(8, 0))
-        hint_box.pack_propagate(False)
-        self.hint = tk.Label(hint_box, bg=BG, fg=MUTED, font=(FONT, 9), wraplength=IW, justify="left",
-                             anchor="nw")
-        self.hint.pack(fill="both", expand=True)
-        self._rule(body, 10, 16)
-
-        self._heading(body, "Letzte Diktate", "Klicken zum Kopieren")
-        shell = tk.Canvas(body, width=IW, height=140, bg=BG, highlightthickness=0)
+        shell = tk.Canvas(body, width=IW, height=168, bg=BG, highlightthickness=0)
         shell.pack(fill="x")
-        self.shell_photo = ImageTk.PhotoImage(stoff.well(IW - 10, 130, LIST_BG))
+        self.shell_photo = ImageTk.PhotoImage(stoff.well(IW - 10, 156, LIST_BG))
         shell.create_image(0, 0, image=self.shell_photo, anchor="nw")
-        shell.create_window(13, 13, window=self._history_list(shell, IW - 26, 114), anchor="nw")
-        self._rule(body, 10, 16)
+        inner = IW - 42
+        self.status = shell.create_text(21, 32, anchor="w", fill=LIST_TEXT, font=(SEMI, 15))
+        self.time = shell.create_text(IW - 21, 32, anchor="e", fill=LIST_TEXT, font=(FONT, 15))
+        self.screen = shell
+        self.meter = Meter(shell, inner)
+        shell.create_window(21, 58, window=self.meter, anchor="nw")
+        self.hint = tk.Label(shell, bg=LIST_BG, fg=LIST_MUTED, bd=0, padx=0, font=(FONT, 9), wraplength=inner, justify="left", anchor="nw")
+        shell.create_window(21, 104, window=self.hint, anchor="nw", width=inner, height=50)
 
-        self._heading(body, "Einstellungen")
-        self._row(body, "Theme", pady=(0, 4))
-        ThemeChips(body, THEMES, known_theme(self.cfg), self.on_theme, IW, 4).pack(pady=(0, 12))
-        row = self._row(body, "Gesprochene Sprache", pady=(0, 10))
+        head = tk.Frame(body, bg=BG)
+        head.pack(fill="x", pady=(18, 0))
+        tk.Label(head, text=tr("Letzte Diktate"), bg=BG, fg=TEXT, font=(SEMI, 10)).pack(side="left")
+        tk.Label(head, text=tr("Klicken zum Kopieren"), bg=BG, fg=MUTED, font=(FONT, 9)).pack(side="right")
+        self._rule(body, 8, 0)
+        self._history_list(body, IW, 200).pack(fill="x")
+
+    def _settings_page(self, body):
+        head = tk.Frame(body, bg=BG)
+        head.pack(fill="x", pady=(0, 14))
+        KeyCap(head, tr("Zurück"), lambda: self.go("main"), 96).pack(side="left", padx=(0, 6))
+        tk.Label(head, text=tr("Einstellungen"), bg=BG, fg=TEXT, font=(SEMI, 13)).pack(side="left")
+
+        row = self._row(body, "Zum Diktieren gedrückt halten", pady=(0, 2))
+        self.keycap = KeyCap(row, key_label(self.cfg["hotkey"]), self.capture_hotkey, 140)
+        self.keycap.pack(side="right")
+        hint_box = tk.Frame(body, bg=BG, height=36)
+        hint_box.pack(fill="x", pady=(0, 6))
+        hint_box.pack_propagate(False)
+        self.hint = tk.Label(hint_box, bg=BG, fg=MUTED, font=(FONT, 9), wraplength=IW, justify="left", anchor="nw")
+        self.hint.pack(fill="both", expand=True)
+
+        self._row(body, "Modell", "Größer ist genauer, aber langsamer.", pady=(0, 6))
+        Segmented(body, MODELS, self.cfg["model"], self.on_model, IW).pack(pady=(0, 12))
+        row = self._row(body, "Gesprochene Sprache", pady=(0, 12))
         Segmented(row, LANGS, self.cfg["language"], self.on_lang, 210).pack(side="right")
-        row = self._row(body, "Sprache der App")
-        Segmented(row, sprache.CHOICES, self.cfg["ui_language"], self.on_app_lang, 238).pack(side="right")
-        self._row(body, "Modell", "Größer ist genauer, aber langsamer.", pady=(0, 8))
-        Segmented(body, MODELS, self.cfg["model"], self.on_model, IW).pack(pady=(0, 16))
-        row = self._row(body, "Nachbearbeitung mit Ollama", "Entfernt Versprecher und Korrekturen.")
+        row = self._row(body, "Nachbearbeitung mit Ollama", "Entfernt Versprecher und Korrekturen.", pady=(0, 12))
         Toggle(row, self.cfg["ollama"], self.on_llm).pack(side="right")
-        row = self._row(body, "Mit Windows starten", "Startet minimiert im Infobereich.", pady=(0, 0))
+        row = self._row(body, "Mit Windows starten", pady=(0, 0))
         self.tg_auto = Toggle(row, self.cfg["autostart"], self.on_autostart)
         self.tg_auto.pack(side="right")
-        self._rule(body, 18, 12)
+
+        self._rule(body, 14, 14)
+        row = self._row(body, "Sprache der App", pady=(0, 10))
+        Segmented(row, sprache.CHOICES, self.cfg["ui_language"], self.on_app_lang, 238).pack(side="right")
+        self._row(body, "Theme", pady=(0, 4))
+        ThemeChips(body, THEMES, known_theme(self.cfg), self.on_theme, IW, 3).pack()
+        self._rule(body, 10, 10)
 
         foot = tk.Frame(body, bg=BG)
         foot.pack(fill="x")
@@ -836,16 +888,16 @@ class App:
         LinkButton(foot, "Beenden", self.quit).pack(side="right")
 
     def _history_list(self, parent, width, height):
-        self.hist_canvas = tk.Canvas(parent, width=width, height=height, bg=LIST_BG, highlightthickness=0, yscrollincrement=20)
+        self.hist_canvas = tk.Canvas(parent, width=width, height=height, bg=BG, highlightthickness=0, yscrollincrement=20)
         self.hist_width = width
-        self.hist_frame = tk.Frame(self.hist_canvas, bg=LIST_BG)
+        self.hist_frame = tk.Frame(self.hist_canvas, bg=BG)
         self.hist_canvas.create_window(0, 0, window=self.hist_frame, anchor="nw", width=width)
         self.hist_frame.bind("<Configure>", lambda e: self.hist_canvas.configure(
             scrollregion=(0, 0, width, max(e.height, height))))
         self.root.bind_all("<MouseWheel>", self._wheel)
-        self.empty = tk.Label(self.hist_frame, bg=LIST_BG, fg=LIST_MUTED, font=(FONT, 9), justify="left", anchor="w", wraplength=width,
+        self.empty = tk.Label(self.hist_frame, bg=BG, fg=MUTED, font=(FONT, 9), justify="left", anchor="w", wraplength=width,
                               text=tr("Noch keine Diktate. Halte die Taste oben gedrückt und sprich."))
-        self.empty.pack(fill="x", pady=(4, 0))
+        self.empty.pack(fill="x", pady=(12, 0))
         return self.hist_canvas
 
     def _fit_window(self):
@@ -856,7 +908,7 @@ class App:
 
     def _wheel(self, e):
         w = self.root.winfo_containing(e.x_root, e.y_root)
-        if w is not None and str(w).startswith(str(self.hist_canvas)):
+        if self.page == "main" and w is not None and str(w).startswith(str(self.hist_canvas)):
             if self.hist_frame.winfo_height() > self.hist_canvas.winfo_height():
                 self.hist_canvas.yview_scroll(-e.delta // 120, "units")
 
@@ -865,32 +917,34 @@ class App:
             stamp = time.strftime("%H:%M")
             self.history.insert(0, (text, stamp))
             del self.history[50:]
+        if self.page != "main":
+            return
         self.empty.pack_forget()
-        wrap = tk.Frame(self.hist_frame, bg=LIST_BG, cursor="hand2")
+        wrap = tk.Frame(self.hist_frame, bg=BG, cursor="hand2")
         if self.hist_rows:
             wrap.pack(fill="x", before=self.hist_rows[0])
         else:
             wrap.pack(fill="x")
         self.hist_rows.insert(0, wrap)
-        row = tk.Frame(wrap, bg=LIST_BG)
+        row = tk.Frame(wrap, bg=BG)
         row.pack(fill="x")
-        when = tk.Label(row, text=stamp, bg=LIST_BG, fg=LIST_MUTED, font=(FONT, 9), width=7, anchor="nw")
-        when.pack(side="left", anchor="n", pady=7, padx=(6, 0))
+        when = tk.Label(row, text=stamp, bg=BG, fg=MUTED, font=(FONT, 9), width=7, anchor="nw")
+        when.pack(side="left", anchor="n", pady=9, padx=(0, 0))
         shown = text if len(text) <= 180 else text[:179] + "…"
-        body = tk.Label(row, text=shown, bg=LIST_BG, fg=LIST_TEXT, font=(FONT, 10), wraplength=self.hist_width - 80,
+        body = tk.Label(row, text=shown, bg=BG, fg=TEXT, font=(FONT, 10), wraplength=self.hist_width - 80,
                         justify="left", anchor="w")
-        body.pack(side="left", fill="x", expand=True, pady=7, padx=(0, 6))
-        tk.Frame(wrap, bg=LIST_HOVER, height=1).pack(fill="x")
+        body.pack(side="left", fill="x", expand=True, pady=9, padx=(0, 6))
+        tk.Frame(wrap, bg=EDGE, height=1).pack(fill="x")
         parts = (row, when, body)
 
         def hover(on):
             for p in parts:
-                p.configure(bg=LIST_HOVER if on else LIST_BG)
+                p.configure(bg=SURFACE if on else BG)
 
         def copy(_):
             pyperclip.copy(text)
             when.configure(text=tr("Kopiert"), fg=GOOD)
-            self.root.after(1200, lambda: when.winfo_exists() and when.configure(text=stamp, fg=LIST_MUTED))
+            self.root.after(1200, lambda: when.winfo_exists() and when.configure(text=stamp, fg=MUTED))
 
         for p in parts:
             p.bind("<Enter>", lambda e: hover(True))
@@ -974,9 +1028,9 @@ class App:
     def bind_hotkey(self):
         self.unbind_hotkey()
         try:
-            k = self.cfg["hotkey"]
-            self.hook_handles.append(keyboard.on_press_key(k, lambda e: self.engine.start()))
-            self.hook_handles.append(keyboard.on_release_key(k, lambda e: self.engine.stop()))
+            code, wanted = key_filter(self.cfg["hotkey"])
+            self.hook_handles.append(keyboard.on_press_key(code, lambda e: wanted(e) and self.engine.start()))
+            self.hook_handles.append(keyboard.on_release_key(code, lambda e: wanted(e) and self.engine.stop()))
         except Exception as e:
             self.events.put(("error", tr("Die Taste konnte nicht registriert werden: {}").format(e)))
 
@@ -1004,7 +1058,9 @@ class App:
     def default_hint(self):
         if self.state == "loading":
             return tr("Modell {} wird geladen. Beim ersten Start dauert das etwas länger.").format(self.cfg["model"])
-        return tr("Klick auf die Taste, um eine andere zu wählen.")
+        if self.page == "settings":
+            return tr("Klick auf die Taste, um eine andere zu wählen.")
+        return tr("{} gedrückt halten und sprechen").format(key_label(self.cfg["hotkey"])) + "\n" + tr(self.mic_name)
 
     def show_hint(self, msg=None, color=None):
         if self.hint_reset:
@@ -1019,12 +1075,11 @@ class App:
     def set_state(self, state, msg=None):
         self.state = state
         self.state_msg = msg
-        name, title = STATUS[state]
-        color = globals()[name]
-        if color not in self.dots:
-            self.dots[color] = ImageTk.PhotoImage(dot(8, color))
-        self.status_dot.configure(image=self.dots[color])
-        self.status.configure(text=tr(title))
+        if state == "rec":
+            self.rec_since = time.time()
+        if self.page == "main":
+            self.screen.itemconfigure(self.status, text=tr(STATUS[state]), fill=BAD if state == "error" else LIST_TEXT)
+            self.screen.itemconfigure(self.time, text="")
         if state == "done":
             self.done_until = time.time() + 1.2
         if state == "error":
@@ -1037,14 +1092,19 @@ class App:
             while True:
                 kind, data = self.events.get_nowait()
                 if kind == "loading":
-                    self.set_state("loading")
+                    if self.state not in ("rec", "proc"):
+                        self.set_state("loading")
                 elif kind == "ready":
-                    self.set_state("idle")
+                    if self.engine.mic_error:
+                        self.set_state("error", self.engine.mic_error)
+                    elif self.state in ("loading", "error"):
+                        self.set_state("idle")
                 elif kind == "state":
                     self.set_state(data)
                 elif kind == "mic":
                     self.mic_name = data if len(data) <= 30 else data[:29] + "…"
-                    self.mic_label.configure(text=self.mic_name)
+                    if self.state == "idle" and not self.capturing and not self.hint_reset:
+                        self.show_hint()
                 elif kind == "done":
                     self.last_text = data
                     self.add_history(data)
@@ -1054,16 +1114,20 @@ class App:
         except queue.Empty:
             pass
 
+        if self.window_wanted():
+            self.show_window()
         t = time.time()
         if self.state == "done" and t >= self.done_until:
             self.set_state("idle")
         if self.state in ("rec", "proc", "done"):
             self.overlay.show()
-            self.overlay.draw(self.state, self.engine.level, t, self.last_text)
+            self.overlay.draw(self.state, self.engine.level, t, self.last_text, t - self.rec_since)
         else:
             self.overlay.hide()
-        if self.root.winfo_viewable():
-            self.meter.update_level(self.engine.level, BAD if self.state == "rec" else ACCENT)
+        if self.page == "main" and self.root.winfo_viewable():
+            self.meter.update_level(self.engine.level, ACCENT if self.state == "rec" else self.meter.rest)
+            if self.state == "rec":
+                self.screen.itemconfigure(self.time, text=clock(t - self.rec_since))
         self.root.after(33, self.tick)
 
     def quit(self):
@@ -1084,4 +1148,6 @@ class App:
 
 
 if __name__ == "__main__":
-    App().run()
+    window_wanted = claim_instance("--tray" not in sys.argv)
+    if window_wanted:
+        App(window_wanted).run()

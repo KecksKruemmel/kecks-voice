@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.2.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.3.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
   <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
 </p>
 
@@ -66,11 +66,11 @@ Die Farben stellst du direkt im Fenster unter <i>Einstellungen</i> um. Es gibt 1
 ## Schnellstart
 
 <p align="center">
-  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.2.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
+  <a href="https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.3.exe"><img src="docs/brand/dl_rose.webp" height="46" alt="KecksVoice herunterladen"></a>
 </p>
 
 **So installierst du es:**
-1. [KecksVoice-Setup-2.2.exe](https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.2.exe) herunterladen und doppelklicken.
+1. [KecksVoice-Setup-2.3.exe](https://github.com/KecksKruemmel/kecks-voice/releases/latest/download/KecksVoice-Setup-2.3.exe) herunterladen und doppelklicken.
 2. Die Installation läuft ohne Administrator-Rechte. Sprache wählen, Weiter, Installieren.
 3. Fertig. KecksVoice startet am Ende automatisch.
 
@@ -99,7 +99,7 @@ Beim ersten Start lädt die App das Sprachmodell einmalig herunter. Danach funkt
 build.bat
 ```
 
-Den Installer baust du mit Inno Setup 7 aus `installer\KecksVoice.iss`. Ergebnis: `installer\out\KecksVoice-Setup-2.2.exe`.
+Den Installer baust du mit Inno Setup 7 aus `installer\KecksVoice.iss`. Ergebnis: `installer\out\KecksVoice-Setup-2.3.exe`.
 
 Danach liegt `dist\KecksVoice.exe` bereit. Auf dem Zielrechner wird kein Python gebraucht.
 

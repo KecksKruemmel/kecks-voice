@@ -46,7 +46,6 @@ Nachbearbeitung mit Ollama|Clean up with Ollama|Correction avec Ollama|Correcci�
 Entfernt Versprecher und Korrekturen.|Removes slips and corrections.|Retire les lapsus et les corrections.|Quita errores y correcciones.|Usuwa przejęzyczenia i poprawki.|Dil sürçmelerini ve düzeltmeleri siler.
 Entfernt Versprecher und Korrekturen|Removes slips and corrections|Retire les lapsus et les corrections|Quita errores y correcciones|Usuwa przejęzyczenia i poprawki|Dil sürçmelerini ve düzeltmeleri siler
 Mit Windows starten|Start with Windows|Lancer avec Windows|Iniciar con Windows|Uruchamiaj z Windows|Windows ile başlat
-Startet minimiert im Infobereich.|Starts minimized in the tray.|Démarre réduit dans la zone de notification.|Se inicia minimizado en la bandeja.|Uruchamia się w zasobniku.|Bildirim alanında küçük başlar.
 Startet minimiert im Infobereich|Starts minimized in the tray|Démarre réduit dans la zone de notification|Se inicia minimizado en la bandeja|Uruchamia się w zasobniku|Bildirim alanında küçük başlar
 Version {}|Version {}|Version {}|Versión {}|Wersja {}|Sürüm {}
 Noch keine Diktate. Halte die Taste oben gedrückt und sprich.|No dictations yet. Hold the key above and speak.|Pas encore de dictée. Maintiens la touche ci-dessus et parle.|Aún no hay dictados. Mantén pulsada la tecla de arriba y habla.|Brak dyktand. Przytrzymaj klawisz powyżej i mów.|Henüz dikte yok. Yukarıdaki tuşu basılı tut ve konuş.
@@ -63,3 +62,5 @@ Drück die neue Taste. Esc bricht ab.|Press the new key. Esc cancels.|Appuie sur
 Modell {} wird geladen. Beim ersten Start dauert das etwas länger.|Loading model {}. The first start takes a little longer.|Chargement du modèle {}. Le premier démarrage est un peu plus long.|Cargando el modelo {}. La primera vez tarda un poco más.|Wczytuję model {}. Pierwsze uruchomienie trwa trochę dłużej.|{} modeli yükleniyor. İlk açılış biraz daha uzun sürer.
 Klick auf die Taste, um eine andere zu wählen.|Click the key to choose another one.|Clique sur la touche pour en choisir une autre.|Haz clic en la tecla para elegir otra.|Kliknij klawisz, aby wybrać inny.|Başka bir tuş seçmek için tuşa tıkla.
 Unbekannter Fehler.|Unknown error.|Erreur inconnue.|Error desconocido.|Nieznany błąd.|Bilinmeyen hata.
+{} gedrückt halten und sprechen|Hold {} and speak|Maintiens {} et parle|Mantén {} y habla|Przytrzymaj {} i mów|{} basılı tut ve konuş
+Zurück|Back|Retour|Atrás|Wstecz|Geri
